@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard · Tokenfair</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js" defer></script>
 </head>
 <body data-page="admin">
 <header class="bar">
-  <div class="wrap">
-    <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 11h14M16 11v12M11 17h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Tokenfair</a>
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
     <nav class="nav" aria-label="Main">
       <a href="/playground" class="hide-sm" data-i18n="nav.try">Playground</a>
       <a href="/admin" aria-current="page" class="hide-sm" data-i18n="nav.dash">Dashboard</a>
@@ -22,53 +23,54 @@
   </div>
 </header>
 
-<main class="wrap">
-  <form class="card pad login" id="login">
-    <h1 class="small-h" data-i18n="ad.login.h">Dashboard</h1>
+<main class="wrap dash-main">
+  <form class="login" id="login">
+    <div class="lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1 data-i18n="ad.login.h">Dashboard</h1>
     <p class="muted" data-i18n="ad.login.p">Enter the admin key from your tokenfair.toml. It stays in this browser tab only.</p>
     <label class="field"><span data-i18n="ad.key">Admin key</span><input class="input mono" id="admin-key" type="password" autocomplete="current-password" required></label>
     <p class="notice hidden" id="login-err" role="alert"></p>
-    <p><button class="btn btn-primary" type="submit" data-i18n="ad.open">Open dashboard</button></p>
+    <button class="btn btn-primary btn-block" type="submit" data-i18n="ad.open">Open dashboard</button>
   </form>
 
   <div id="dash" class="hidden">
-    <div class="toolbar">
-      <h1 data-i18n="ad.today">Today</h1>
+    <div class="dash-head">
+      <div>
+        <p class="kicker" data-i18n="ad.k">Gateway overview</p>
+        <h1 data-i18n="ad.today">Today</h1>
+      </div>
       <div class="row">
         <span class="badge" id="updated"></span>
-        <button class="btn btn-ghost" type="button" id="logout" data-i18n="ad.lock">Lock</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="logout" data-i18n="ad.lock">Lock</button>
       </div>
-    </div>
-    <div class="grid cols-4">
-      <div class="card stat"><div class="k" data-i18n="ad.req">Requests today</div><div class="v" id="s-req">0</div></div>
-      <div class="card stat"><div class="k" data-i18n="ad.tok">Tokens today</div><div class="v" id="s-tok">0</div></div>
-      <div class="card stat"><div class="k" data-i18n="ad.users">Users today</div><div class="v" id="s-users">0</div></div>
-      <div class="card stat"><div class="k" data-i18n="ad.reset">Shares renew in</div><div class="v" id="s-reset">–</div></div>
     </div>
 
-    <section>
-      <h2 data-i18n="ad.prov">Providers</h2>
-      <div class="card">
-        <table class="table">
-          <thead><tr><th data-i18n="ad.th.name">Provider</th><th data-i18n="ad.th.state">State</th><th data-i18n="ad.th.req">Requests</th><th data-i18n="ad.th.tok">Tokens</th><th data-i18n="ad.th.err">Last problem</th></tr></thead>
-          <tbody id="providers"></tbody>
-        </table>
+    <div class="kpis">
+      <div class="kpi ring-card">
+        <div class="ring" id="ring" role="img" aria-label="Pool used"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="50"/></svg><div class="ring-txt"><b id="ring-pct">0%</b><span data-i18n="ad.pool">of the pool</span></div></div>
+        <div class="ring-side"><span class="k" data-i18n="ad.reset">Shares renew in</span><b class="v" id="s-reset">–</b></div>
       </div>
+      <div class="kpi"><span class="k" data-i18n="ad.req">Requests today</span><b class="v" id="s-req">0</b></div>
+      <div class="kpi"><span class="k" data-i18n="ad.tok">Tokens today</span><b class="v" id="s-tok">0</b></div>
+      <div class="kpi"><span class="k" data-i18n="ad.users">People today</span><b class="v" id="s-users">0</b></div>
+    </div>
+
+    <section class="dash-sec">
+      <h2 data-i18n="ad.prov">Providers</h2>
+      <div class="pcards" id="providers"></div>
     </section>
 
-    <section>
+    <section class="dash-sec">
       <h2 data-i18n="ad.top">Top users today</h2>
       <div class="card">
-        <table class="table">
-          <thead><tr><th data-i18n="ad.th.user">User</th><th data-i18n="ad.th.key">Key</th><th data-i18n="ad.th.req">Requests</th><th data-i18n="ad.th.tok">Tokens</th></tr></thead>
-          <tbody id="users"></tbody>
-        </table>
+        <ol class="ulist" id="users"></ol>
+        <button class="more hidden" type="button" id="more"></button>
       </div>
     </section>
   </div>
 </main>
-<footer>
-  <div class="wrap"><span>Tokenfair <span id="version"></span></span><a href="/">← <span data-i18n="ad.home">Home</span></a></div>
+<footer class="foot">
+  <div class="wrap foot-in"><span class="foot-brand">Tokenfair <span id="version"></span></span><a href="/"><span data-i18n="ad.home">Home</span></a></div>
 </footer>
 </body>
 </html>

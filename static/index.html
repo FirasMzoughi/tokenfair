@@ -3,88 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tokenfair — free AI for every user of your app</title>
+<title>Tokenfair · free AI for every user of your app</title>
 <meta name="description" content="A tiny open-source gateway that pools free AI APIs and gives every user of your app a fair daily share. One line for Lovable and Bolt.">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js" defer></script>
 </head>
 <body data-page="home">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="bar">
-  <div class="wrap">
-    <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 11h14M16 11v12M11 17h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Tokenfair</a>
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
     <nav class="nav" aria-label="Main">
+      <a href="#how" class="hide-sm" data-i18n="nav.how">How it works</a>
       <a href="/playground" class="hide-sm" data-i18n="nav.try">Playground</a>
       <a href="/admin" class="hide-sm" data-i18n="nav.dash">Dashboard</a>
       <a href="https://github.com/FirasMzoughi/tokenfair" class="hide-sm" rel="noopener">GitHub</a>
       <button class="lang" type="button" data-lang-toggle>العربية</button>
+      <a class="btn btn-primary btn-sm show-sm" href="/playground" data-i18n="nav.try">Playground</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow"><span class="dot" id="live-dot"></span><span id="live-text" data-i18n="hero.status">Checking the gateway…</span></span>
-      <h1><span data-i18n="hero.t1">Free AI for</span> <span class="grad" data-i18n="hero.t2">every user of your app.</span></h1>
-      <p class="lead" data-i18n="hero.lead">Tokenfair pools free AI APIs behind one OpenAI-compatible endpoint, switches when a quota runs out, and gives each signed-in user a fair daily share. Open source, one small binary, one line of code.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#start" data-i18n="hero.cta1">Add it to your app</a>
-        <a class="btn btn-ghost" href="/playground" data-i18n="hero.cta2">Try it now</a>
-      </div>
-      <div class="providers" id="providers" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="start">
-    <div class="wrap">
-      <h2 data-i18n="start.h">One line to connect</h2>
-      <p class="sub" data-i18n="start.sub">Pick how your app talks to AI. The gateway address below is this server, filled in for you.</p>
-      <div class="card">
-        <div class="tabs" role="tablist" aria-label="Code examples">
-          <button class="tab" role="tab" aria-selected="true" data-tab="html">HTML / Lovable</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="prompt" data-i18n="tab.prompt">Prompt for Lovable &amp; Bolt</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="openai">OpenAI SDK</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="curl">curl</button>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <a class="status-pill" href="/api/status"><span class="dot" id="live-dot"></span><span id="live-text" data-i18n="hero.status">Checking the gateway…</span></a>
+        <h1 class="display"><span data-i18n="hero.t1">Free AI for every user.</span> <em data-i18n="hero.t2">Fairly shared.</em></h1>
+        <p class="lead" data-i18n="hero.lead">Tokenfair pools the free AI APIs behind one OpenAI-compatible address, moves on when a quota runs out, and gives each person using your app their own daily share.</p>
+        <div class="cta">
+          <a class="btn btn-primary btn-lg" href="#how" data-i18n="hero.cta1">Add it to your app</a>
+          <a class="btn btn-ghost btn-lg" href="/playground"><span data-i18n="hero.cta2">Try it live</span> <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <div class="code"><button class="copy" type="button" data-copy="snippet" data-i18n="copy">Copy</button><pre id="snippet"></pre></div>
+        <ul class="facts" aria-label="At a glance">
+          <li><b dir="ltr">4.9 MB</b><span data-i18n="fact.bin">one binary</span></li>
+          <li><b dir="ltr">6 MB</b><span data-i18n="fact.ram">of memory</span></li>
+          <li><b>0</b><span data-i18n="fact.track">tracking</span></li>
+          <li><b>MIT</b><span data-i18n="fact.lic">open source</span></li>
+        </ul>
+      </div>
+
+      <div class="pool" aria-label="How a request flows" role="img">
+        <div class="pool-head">
+          <span class="pool-title" data-i18n="pool.title">Today's pool</span>
+          <span class="pool-live"><span class="dot ok"></span><span data-i18n="pool.live">live</span></span>
+        </div>
+        <div class="pool-src" id="providers" dir="ltr">
+          <span class="chip-p"><span class="dot ok"></span>groq</span>
+          <span class="chip-p"><span class="dot ok"></span>gemini</span>
+          <span class="chip-p"><span class="dot warn"></span>cloudflare</span>
+          <span class="chip-p"><span class="dot ok"></span>openrouter</span>
+        </div>
+        <div class="flow" aria-hidden="true"><i></i></div>
+        <div class="core">
+          <svg class="mark core-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>
+          <div><strong>Tokenfair</strong><small data-i18n="pool.core">fair share · auto fallback</small></div>
+        </div>
+        <div class="flow" aria-hidden="true"><i></i></div>
+        <ul class="users">
+          <li><span class="av a1">S</span><span class="uname">Sara</span><span class="share"><i class="w40"></i></span><span class="num">12/30</span></li>
+          <li><span class="av a2">Y</span><span class="uname">Youssef</span><span class="share"><i class="w70"></i></span><span class="num">21/30</span></li>
+          <li class="full"><span class="av a3">O</span><span class="uname">Omar</span><span class="share"><i class="w100"></i></span><span class="num">30/30</span></li>
+        </ul>
+        <div class="notice-bubble"><span class="nb-tag" data-i18n="pool.msg.tag">Omar sees</span><span dir="auto" data-i18n="pool.msg">You've used today's AI share. It renews in 3 h 12 min.</span></div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section class="strip" aria-label="Works with">
+    <div class="wrap strip-in">
+      <span class="strip-label" data-i18n="strip">Works with</span>
+      <ul class="logos" dir="ltr"><li>Groq</li><li>Gemini</li><li>Cloudflare AI</li><li>OpenRouter</li><li>Ollama</li><li>Supabase</li><li>Lovable</li><li>Bolt</li></ul>
+    </div>
+  </section>
+
+  <section id="how" class="sec">
+    <div class="wrap split">
+      <div>
+        <p class="kicker" data-i18n="how.k">Set up in minutes</p>
+        <h2 data-i18n="how.h">Running in three steps</h2>
+        <p class="sub" data-i18n="how.sub">Everything stays on your server, with your own provider keys.</p>
+        <ol class="steps">
+          <li><span class="n">1</span><div><h3 data-i18n="s1.h">Start the gateway</h3><p data-i18n="s1.p">Run the install script on any small Linux server. It starts Tokenfair and HTTPS with Docker.</p></div></li>
+          <li><span class="n">2</span><div><h3 data-i18n="s2.h">Add free keys</h3><p data-i18n="s2.p">Paste the free API keys you have in the .env file. Each provider is optional.</p></div></li>
+          <li><span class="n">3</span><div><h3 data-i18n="s3.h">Paste one line</h3><p data-i18n="s3.p">Add the script tag to your app, or give the ready prompt to Lovable or Bolt.</p></div></li>
+        </ol>
+      </div>
+      <div class="window" id="start">
+        <div class="win-bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="tabs" role="tablist" aria-label="Code examples">
+            <button class="tab" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="prompt" data-i18n="tab.prompt">Lovable prompt</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="openai">OpenAI SDK</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="curl">curl</button>
+          </div>
+        </div>
+        <div class="code"><button class="copy" type="button" data-copy="snippet" data-i18n="copy">Copy</button><pre id="snippet" dir="ltr"></pre></div>
+        <p class="win-foot" data-i18n="start.sub">The address in these examples is this server, filled in for you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
     <div class="wrap">
+      <p class="kicker" data-i18n="feat.k">Why Tokenfair</p>
       <h2 data-i18n="feat.h">Built for the people using your app</h2>
       <p class="sub" data-i18n="feat.sub">Other gateways serve one developer. Tokenfair serves your users, so one heavy user never spends everyone's free quota.</p>
-      <div class="grid cols-3">
-        <div class="card pad feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.6c1.4.6 2.3 2 2.6 4.4"/></svg></div><h3 data-i18n="f1.h">A fair share per user</h3><p data-i18n="f1.p">Daily request and token caps for each signed-in user, checked with your app's own Supabase login. Visitors get a smaller share.</p></div>
-        <div class="card pad feature"><div class="icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M4 12h16M4 17h8"/><path d="m17 4 3 3-3 3"/></svg></div><h3 data-i18n="f2.h">Free sources, pooled</h3><p data-i18n="f2.p">Cloudflare Workers AI, Groq, OpenRouter, Gemini and your own Ollama. When one runs out or fails, the next one answers.</p></div>
-        <div class="card pad feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3 data-i18n="f3.h">A safe browser key</h3><p data-i18n="f3.p">Apps with no backend call AI straight from the page. The key only works on your domains, and provider keys never leave the server.</p></div>
-        <div class="card pad feature"><div class="icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg></div><h3 data-i18n="f4.h">Clear words, not 429</h3><p data-i18n="f4.p">When a share runs out, users read a short message in English, Arabic or French, with when it renews.</p></div>
-        <div class="card pad feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></div><h3 data-i18n="f5.h">Arabic first-class</h3><p data-i18n="f5.p">Arabic prompts can go to the model you picked for Arabic, and the docs come in Arabic too.</p></div>
-        <div class="card pad feature"><div class="icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.6 6.6l2 2M17.4 15.4l2 2M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.5"/></svg></div><h3 data-i18n="f6.h">Tiny and fast</h3><p data-i18n="f6.p">One Rust binary, a few megabytes, no database. Runs on a free server next to your app, with a Telegram heads-up before a quota runs dry.</p></div>
+
+      <div class="bento">
+        <article class="tile t4">
+          <div class="tile-text"><h3 data-i18n="f1.h">A fair share for each person</h3><p data-i18n="f1.p">Daily request and token limits for every signed-in user, checked with your app's own Supabase login. Visitors get a smaller share, and the whole app has a ceiling too.</p></div>
+          <div class="viz shares" aria-hidden="true">
+            <div class="srow"><span>Sara</span><span class="sbar"><i class="w40"></i></span></div>
+            <div class="srow"><span>Youssef</span><span class="sbar"><i class="w70"></i></span></div>
+            <div class="srow"><span>Lina</span><span class="sbar"><i class="w20"></i></span></div>
+            <div class="srow full"><span>Omar</span><span class="sbar"><i class="w100"></i></span></div>
+            <div class="srow anon"><span data-i18n="viz.visitor">Visitor</span><span class="sbar short"><i class="w60"></i></span></div>
+          </div>
+        </article>
+
+        <article class="tile t2">
+          <div class="tile-text"><h3 data-i18n="f4.h">Clear words, not error 429</h3><p data-i18n="f4.p">When a share runs out, people read a short message in their language with the time it renews.</p></div>
+          <div class="viz chatviz" aria-hidden="true">
+            <span class="cb me" dir="auto" data-i18n="viz.ask">Summarize my notes</span>
+            <span class="cb sys" dir="auto" data-i18n="pool.msg">You've used today's AI share. It renews in 3 h 12 min.</span>
+          </div>
+        </article>
+
+        <article class="tile t2">
+          <div class="tile-text"><h3 data-i18n="f2.h">Free sources, pooled</h3><p data-i18n="f2.p">When one provider runs out or fails, the next one answers. Nobody sees an error.</p></div>
+          <div class="viz chain" aria-hidden="true" dir="ltr">
+            <div class="link bad"><span>groq</span><code>429</code></div>
+            <div class="link bad"><span>cloudflare</span><code>503</code></div>
+            <div class="link ok"><span>gemini</span><code>200</code></div>
+          </div>
+        </article>
+
+        <article class="tile t2">
+          <div class="tile-text"><h3 data-i18n="f3.h">A browser key that stays safe</h3><p data-i18n="f3.p">Apps with no backend call AI from the page. The key only works on your domains.</p></div>
+          <div class="viz origins" aria-hidden="true" dir="ltr">
+            <div class="o ok"><span class="ic">✓</span>myapp.lovable.app</div>
+            <div class="o ok"><span class="ic">✓</span>localhost:5173</div>
+            <div class="o bad"><span class="ic">✕</span>copycat.example</div>
+          </div>
+        </article>
+
+        <article class="tile t2 tiny">
+          <div class="tile-text"><h3 data-i18n="f6.h">Tiny and fast</h3><p data-i18n="f6.p">One Rust binary and a JSON file. No database, no tracking.</p></div>
+          <div class="viz bignum" aria-hidden="true" dir="ltr"><b>4.9</b><span>MB</span></div>
+        </article>
+
+        <article class="tile t3">
+          <div class="tile-text"><h3 data-i18n="f5.h">Arabic comes first</h3><p data-i18n="f5.p">Prompts written in Arabic go to the models you pick for Arabic, and every message and page is in Arabic too.</p></div>
+          <div class="viz route" aria-hidden="true">
+            <span class="cb me" dir="rtl">اكتب لي خطة مذاكرة لأسبوع</span>
+            <span class="rt" dir="ltr"><code>route</code> arabic → gemini</span>
+          </div>
+        </article>
+
+        <article class="tile t3">
+          <div class="tile-text"><h3 data-i18n="f7.h">A heads-up before it runs dry</h3><p data-i18n="f7.p">Tokenfair messages you on Telegram when a provider is close to its daily limit, before your users notice.</p></div>
+          <div class="viz tg" aria-hidden="true">
+            <div class="tg-card"><span class="tg-ic">✈</span><div><b>Tokenfair</b><p dir="auto" data-i18n="viz.alert">groq has used 82% of today's quota. At this pace it runs out around 18:40.</p></div></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <section>
+  <section class="sec">
     <div class="wrap">
-      <h2 data-i18n="how.h">Running in three steps</h2>
-      <p class="sub" data-i18n="how.sub">Everything stays on your server, with your own provider keys.</p>
-      <div class="steps">
-        <div class="card pad step"><h3 data-i18n="s1.h">Start the gateway</h3><p data-i18n="s1.p">Run the install script on any small Linux server. It starts Tokenfair and HTTPS with Docker.</p></div>
-        <div class="card pad step"><h3 data-i18n="s2.h">Add free keys</h3><p data-i18n="s2.p">Paste the free API keys you want in the .env file. Each provider is optional.</p></div>
-        <div class="card pad step"><h3 data-i18n="s3.h">Paste one line</h3><p data-i18n="s3.p">Add the script tag to your app, or give the ready prompt to Lovable or Bolt.</p></div>
+      <div class="final">
+        <h2 data-i18n="end.h">Give your users free AI today.</h2>
+        <p data-i18n="end.p">One command on your server. Your keys, your rules, your users.</p>
+        <div class="cmd" dir="ltr"><code id="install">git clone https://github.com/FirasMzoughi/tokenfair &amp;&amp; cd tokenfair &amp;&amp; ./install.sh</code><button class="copy" type="button" data-copy="install" data-i18n="copy">Copy</button></div>
+        <div class="cta center">
+          <a class="btn btn-primary btn-lg" href="/playground" data-i18n="hero.cta2">Try it live</a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/FirasMzoughi/tokenfair" rel="noopener" data-i18n="end.gh">Read the code</a>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Tokenfair <span id="version"></span> · <span data-i18n="foot.lic">MIT licensed, no tracking</span></span>
-    <span class="row"><a href="/playground" data-i18n="nav.try">Playground</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="/api/status">Status API</a></span>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span>
+    <span class="muted" data-i18n="foot.lic">MIT licensed, no tracking</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/playground" data-i18n="nav.try">Playground</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="/api/status" data-i18n="nav.status">Status</a></nav>
   </div>
 </footer>
 </body>

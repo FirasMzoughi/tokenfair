@@ -2,17 +2,18 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Playground · Tokenfair</title>
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js" defer></script>
 </head>
-<body data-page="playground">
+<body data-page="playground" class="app">
 <header class="bar">
-  <div class="wrap">
-    <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 11h14M16 11v12M11 17h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Tokenfair</a>
+  <div class="wrap bar-in wide">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
     <nav class="nav" aria-label="Main">
       <a href="/playground" aria-current="page" class="hide-sm" data-i18n="nav.try">Playground</a>
       <a href="/admin" class="hide-sm" data-i18n="nav.dash">Dashboard</a>
@@ -21,34 +22,51 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="card chat">
-    <div class="chat-head">
+<main class="pg wrap wide">
+  <aside class="side">
+    <details class="side-box" id="settings" open>
+      <summary><span class="sum-title" data-i18n="pg.settings">Settings</span><span class="sum-state" id="key-state" data-i18n="pg.nokey.short">No key yet</span></summary>
       <label class="field"><span data-i18n="pg.key">Tokenfair key</span>
         <input class="input mono" id="key" type="password" autocomplete="off" spellcheck="false" placeholder="tf_pk_… / tf_sk_…">
       </label>
       <label class="field"><span data-i18n="pg.model">Model</span>
         <select class="input" id="model"><option value="auto">auto</option></select>
       </label>
-      <div class="row small muted" id="quota" aria-live="polite"></div>
+      <p class="hint" data-i18n="pg.keyhint">The key stays in this tab only. A browser key works here when this address is in its allowed sites.</p>
+    </details>
+
+    <div class="side-box share-box">
+      <div class="share-top"><span data-i18n="pg.share">Your share today</span><span class="share-num" id="quota">–</span></div>
+      <div class="meter big" id="quota-meter"><i></i></div>
+      <p class="hint" data-i18n="pg.sharehint">Requests left for you today. It fills back up every day at midnight UTC.</p>
     </div>
+
+    <div class="side-box hide-sm">
+      <div class="share-top"><span data-i18n="pg.live">Providers</span></div>
+      <ul class="plist" id="plist" dir="ltr"></ul>
+    </div>
+  </aside>
+
+  <section class="chat" aria-label="Chat">
     <div class="log" id="log" aria-live="polite">
       <div class="empty" id="empty">
-        <strong data-i18n="pg.empty.h">Ask anything</strong>
-        <p data-i18n="pg.empty.p">Your messages go through this gateway to the first free provider that has quota left.</p>
-        <div class="chips">
-          <button class="chip" type="button" data-ask="Explain what an API gateway is in two sentences." data-i18n="pg.c1">What is an API gateway?</button>
-          <button class="chip" type="button" data-ask="اكتب لي فكرة تطبيق صغير يستعمل الذكاء الاصطناعي." data-i18n="pg.c2">فكرة تطبيق بالعربية</button>
-          <button class="chip" type="button" data-ask="Write a haiku about free tokens." data-i18n="pg.c3">A haiku about tokens</button>
+        <svg class="mark empty-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>
+        <h1 data-i18n="pg.empty.h">Ask anything</h1>
+        <p data-i18n="pg.empty.p">Your message goes through this gateway to the first free provider with quota left.</p>
+        <div class="suggest">
+          <button class="sug" type="button" data-ask="Explain what an API gateway is in two sentences."><b data-i18n="pg.c1">What is an API gateway?</b><span data-i18n="pg.c1s">In two sentences</span></button>
+          <button class="sug" type="button" data-ask="اكتب لي فكرة تطبيق صغير يستعمل الذكاء الاصطناعي."><b>فكرة تطبيق بالعربية</b><span data-i18n="pg.c2s">Tests the Arabic route</span></button>
+          <button class="sug" type="button" data-ask="Write a haiku about free tokens."><b data-i18n="pg.c3">A haiku about tokens</b><span data-i18n="pg.c3s">Watch it stream</span></button>
+          <button class="sug" type="button" data-ask="Give me three names for a study app."><b data-i18n="pg.c4">Name my app</b><span data-i18n="pg.c4s">Three short ideas</span></button>
         </div>
       </div>
     </div>
     <form class="composer" id="form">
       <label class="sr-only" for="prompt" data-i18n="pg.msg">Message</label>
-      <textarea class="input" id="prompt" rows="1" placeholder="Write a message…" data-i18n-ph="pg.ph"></textarea>
-      <button class="btn btn-primary" id="send" type="submit" data-i18n="pg.send">Send</button>
+      <textarea class="input" id="prompt" rows="1" dir="auto" placeholder="Write a message…" data-i18n-ph="pg.ph"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
     </form>
-  </div>
+  </section>
 </main>
 </body>
 </html>

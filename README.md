@@ -11,12 +11,12 @@ One Rust binary (about 5 MB). OpenAI-compatible. No telemetry.</p>
 
 ## Why
 
-Free AI tiers (Groq, Gemini, Cloudflare Workers AI, OpenRouter, a local Ollama) are generous together but small one by one,
+Free AI tiers (Groq, Gemini, Cloudflare Workers AI, OpenRouter, Mistral, a local Ollama) are generous together but small one by one,
 and one heavy user can use up the whole day for everybody. Tokenfair sits in front of them and:
 
 - **Pools free providers.** When one is out of quota, slow or down, the request moves to the next one, with no error for the user.
 - **Shares fairly.** Each signed-in user (Supabase), each anonymous visitor and the whole app get their own daily limits.
-- **Speaks the user's language.** Limit messages come in English, Arabic or French, with the time left until reset.
+- **Speaks the user's language.** Limit messages come in 20 languages, with the time left until reset.
   Prompts written in Arabic go to your `arabic` route, so you can send them to the models that handle Arabic best.
 - **Works from the browser.** A browser key only works on the sites you list, so it is safe to put in a Lovable or Bolt app.
 - **Warns you first.** A Telegram message when a provider is close to its daily limit.
@@ -88,11 +88,19 @@ Every answer carries `x-tokenfair-provider`, `x-tokenfair-requests-remaining` an
 | `/` | Landing page with live provider status and copy-ready snippets |
 | `/playground` | Chat with your gateway using a key |
 | `/admin` | Usage per provider and top users (needs `admin_key`) |
-| `/api/status` | Public status (no secrets) |
+| `/docs` | Documentation: keys, SDK, OpenAI clients, Supabase, routes, alerts |
+| `/lovable` | The copy-paste prompt and steps for Lovable and Bolt |
+| `/keys`, `/keys/groq`, `/keys/gemini`, `/keys/cloudflare`, `/keys/openrouter`, `/keys/mistral`, `/keys/ollama` | Step-by-step guides to free API keys, with limits checked on 14 December 2026 |
+| `/providers`, `/self-host` | How providers are picked, and running on a free Oracle server |
+| `/faq`, `/changelog`, `/privacy`, `/about` | Questions, versions, what is kept, the project |
+| `/status` | Live status page; `/api/status` is the same as JSON (no secrets) |
 | `/v1/chat/completions`, `/v1/models` | The OpenAI-compatible API |
 | `/healthz` | Health check |
 
-All pages are built into the binary, work on phone, tablet and desktop, in English and Arabic (right to left), light and dark.
+All pages are built into the binary and work on phone, tablet and desktop, light and dark.
+The site comes in 20 languages (English by default, Arabic, Persian and Urdu right to left), each loaded only when chosen.
+The guides themselves are in English and Arabic. The other 18 translations were machine-made and still need a native speaker's check.
+To change page text, edit `tools/content.py` and run `python3 tools/site.py`, then `python3 tools/i18n_keys.py` to list missing keys.
 
 ## Configuration
 
@@ -117,6 +125,10 @@ and a provider whose key is empty is skipped. Counters reset every day at midnig
 ```sh
 cargo test      # unit and end-to-end tests against a fake provider
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Good first tasks are listed in [docs/good-first-issues.md](docs/good-first-issues.md).
 
 ## License
 

@@ -1043,3 +1043,8 @@ body.menu-open { overflow: hidden; }
 .doc-facts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .doc-facts dd { overflow-wrap: anywhere; }
 .doc-facts dd code { overflow-wrap: normal; white-space: nowrap; }
+/* Scripts that must not be squeezed: no negative tracking, no uppercase, system font for small labels */
+html:is([lang="hi"], [lang="zh-Hans"], [lang="ja"], [lang="ko"], [lang="fa"], [lang="ur"], [lang="ar"], [lang="ru"], [lang="uk"]) :is(h1, h2, h3, .doc-h1, .st-head) { letter-spacing: 0; }
+html:is([lang="hi"], [lang="zh-Hans"], [lang="ja"], [lang="ko"], [lang="fa"], [lang="ur"]) :is(h1, h2, h3, .doc-h1) { line-height: 1.3; }
+html:is([lang="hi"], [lang="zh-Hans"], [lang="ja"], [lang="ko"], [lang="fa"], [lang="ur"]) :is(.mono:not([dir="ltr"]), .status-pill, .label, .toc-h) { font-family: var(--font); letter-spacing: 0; text-transform: none; }
+html:is([lang="ja"], [lang="zh-Hans"], [lang="ko"]) .doc-h1 { max-width: 22em; word-break: keep-all; line-break: strict; }

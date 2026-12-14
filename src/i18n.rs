@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn accept_language_order() {
-        assert_eq!(Lang::from_accept_language("de-DE,ar-TN;q=0.9,en;q=0.8"), Some(Lang::Ar));
+        assert_eq!(Lang::from_accept_language("sw-KE,ar-TN;q=0.9,en;q=0.8"), Some(Lang::Ar));
         assert_eq!(Lang::from_accept_language("fr-FR"), Some(Lang::Fr));
         assert_eq!(Lang::from_accept_language("de"), Some(Lang::De));
         assert_eq!(Lang::from_accept_language("sw,xx"), None);

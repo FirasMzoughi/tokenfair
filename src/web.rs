@@ -39,6 +39,9 @@ pub async fn style() -> Response {
 pub async fn app_js() -> Response {
     page(include_str!("../static/app.js"), "text/javascript; charset=utf-8", "public, max-age=3600")
 }
+pub async fn stage_js() -> Response {
+    page(include_str!("../static/stage.js"), "text/javascript; charset=utf-8", "public, max-age=3600")
+}
 pub async fn favicon() -> Response {
     page(include_str!("../static/favicon.svg"), "image/svg+xml", "public, max-age=86400")
 }

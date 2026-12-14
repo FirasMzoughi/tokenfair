@@ -15,7 +15,7 @@
     "fact.bin": "برنامج واحد", "fact.ram": "من الذاكرة", "fact.track": "تتبع", "fact.lic": "مفتوح المصدر",
     "pool.title": "مخزون اليوم", "pool.live": "مباشر", "pool.core": "حصة عادلة · تبديل تلقائي",
     "pool.msg.tag": "يرى عمر", "pool.msg": "استعملت حصتك اليومية من الذكاء الاصطناعي. تتجدد بعد 3 ساعات و12 دقيقة.",
-    "strip": "يعمل مع",
+    "strip": "يعمل مع", "st.in": "مزودون مجانيون", "st.out": "مستخدموك", "st.core": "مخزون واحد مشترك", "st.full": "ممتلئة", "st.renew": " · تتجدد بعد 3 س 12 د", "st.cap": "مزودو الذكاء الاصطناعي المجانيون يغذّون مخزونًا واحدًا مشتركًا. كل مستخدم يأخذ منه حصة يومية عادلة، ومن استعمل حصته ينتظر تجددها.", "end.k": "ابدأ",
     "how.k": "جاهز في دقائق", "how.h": "يعمل في ثلاث خطوات", "how.sub": "كل شيء يبقى على خادمك، بمفاتيح المزودين الخاصة بك.",
     "s1.h": "شغّل البوابة", "s1.p": "شغّل سكربت التثبيت على أي خادم Linux صغير. يشغّل Tokenfair وHTTPS عبر Docker.",
     "s2.h": "أضف المفاتيح المجانية", "s2.p": "الصق مفاتيح المزودين المجانية التي عندك في ملف ‎.env. كل مزود اختياري.",
@@ -111,6 +111,47 @@
   const setVersion = (v) => { const n = $("#version"); if (n && v) n.textContent = "v" + v; };
 
   // ---------- Home ----------
+
+  // ---------- Motion: reveals, counters, spotlight, marquee, header ----------
+  function motion() {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const root = document.documentElement;
+    root.classList.add("js");
+    // Stagger children of a group so they arrive one after another.
+    $$("[data-stagger]").forEach((g) => [...g.querySelectorAll(":scope > [data-reveal]")].forEach((c, i) => c.style.setProperty("--d", i * 90 + "ms")));
+    const count = (node) => {
+      const to = parseFloat(node.dataset.count), dec = Number(node.dataset.dec || 0);
+      if (calm || !isFinite(to)) return;
+      const t0 = performance.now(), dur = 1400;
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        node.textContent = (to * e).toFixed(dec);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const show = (n) => { n.classList.add("in"); n.querySelectorAll("[data-count]").forEach(count); if (n.dataset.count) count(n); };
+    const items = $$("[data-reveal]");
+    if (calm || !("IntersectionObserver" in window)) items.forEach((n) => n.classList.add("in"));
+    else {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      items.forEach((n) => io.observe(n));
+    }
+    // A soft light that follows the pointer across grid cells and cards.
+    document.addEventListener("pointermove", (e) => {
+      const c = e.target.closest && e.target.closest(".cell, .pcard, .kpi, .sug, .doc-card");
+      if (!c) return;
+      const b = c.getBoundingClientRect();
+      c.style.setProperty("--mx", e.clientX - b.left + "px");
+      c.style.setProperty("--my", e.clientY - b.top + "px");
+    }, { passive: true });
+    // The logo strip loops forever: repeat its items once so the loop is seamless.
+    $$("[data-marquee]").forEach((ul) => { if (!calm) { ul.append(...[...ul.children].map((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); return c; })); ul.classList.add("is-moving"); } });
+    // The top bar gains a hairline and blur once the page scrolls.
+    const bar = $(".bar");
+    if (bar) { const f = () => bar.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", f, { passive: true }); f(); }
+  }
+
   function home() {
     const S = {
       html: `<!-- 1. In index.html -->
@@ -150,7 +191,9 @@ const res = await ai.chat.completions.create(
     const pre = $("#snippet");
     const show = (name) => {
       $$(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-      pre.textContent = S[name];
+      if (!pre.textContent) { pre.textContent = S[name]; return; }
+      pre.classList.add("swap");
+      setTimeout(() => { pre.textContent = S[name]; pre.classList.remove("swap"); }, 180);
     };
     $$(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
     show("html");
@@ -164,7 +207,7 @@ const res = await ai.chat.completions.create(
       const ready = on.filter((p) => p.available).length;
       dot.className = "dot " + (ready ? "ok" : "warn");
       txt.textContent = ready ? `${t("hero.live")} · ${ready}/${on.length} ${t("hero.ready")}` : t("hero.none");
-      if (on.length) {
+      if (on.length && $("#providers")) {
         $("#providers").replaceChildren(...on.map((p) => {
           const s = el("span", "chip-p"); s.append(el("span", "dot " + (p.available ? "ok" : "warn")), document.createTextNode(p.name)); return s;
         }));
@@ -365,6 +408,7 @@ const res = await ai.chat.completions.create(
 
   applyLang();
   const page = document.body.dataset.page;
+  motion();
   if (page === "home") home();
   if (page === "playground") playground();
   if (page === "admin") admin();

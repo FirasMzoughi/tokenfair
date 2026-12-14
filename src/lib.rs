@@ -107,6 +107,7 @@ pub fn router(st: Arc<AppState>) -> Router {
         .route("/sdk.js", get(web::sdk))
         .route("/assets/style.css", get(web::style))
         .route("/assets/app.js", get(web::app_js))
+        .route("/assets/stage.js", get(web::stage_js))
         .route("/favicon.svg", get(web::favicon))
         .layer(DefaultBodyLimit::max(limit))
         .with_state(st)

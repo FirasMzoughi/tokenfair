@@ -33,7 +33,7 @@ fi
 
 [ -f tokenfair.toml ] || { cp tokenfair.example.toml tokenfair.toml; say "Created tokenfair.toml from the example."; }
 
-if ! grep -Eq '^(GROQ_API_KEY|GEMINI_API_KEY|CLOUDFLARE_API_TOKEN|OPENROUTER_API_KEY)=.+' .env; then
+if ! grep -Eq '^(GROQ_API_KEY|GEMINI_API_KEY|CLOUDFLARE_API_TOKEN|OPENROUTER_API_KEY|MISTRAL_API_KEY)=.+' .env; then
   say "No provider key yet. Add at least one free key to .env, then run: docker compose up -d"
 fi
 

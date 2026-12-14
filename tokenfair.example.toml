@@ -8,7 +8,7 @@ admin_key = "${TOKENFAIR_ADMIN_KEY}"   # opens /admin; leave empty to turn the a
 trust_proxy = true                     # true when running behind Caddy or another proxy
 state_file = "/data/usage.json"        # counters survive restarts
 request_timeout_secs = 60
-default_lang = "en"                    # en | ar | fr, used when the user's language is unknown
+default_lang = "en"                    # any of the 20 page languages (en, ar, fr, es, ...), used when the user's language is unknown
 
 [auth]
 # Supabase login (optional). With it, every signed-in user gets their own daily share.
@@ -32,33 +32,41 @@ threshold_percent = 80
 name = "groq"
 base_url = "https://api.groq.com/openai/v1"
 api_key = "${GROQ_API_KEY}"
-model = "llama-3.3-70b-versatile"
-daily_requests = 1000
-rpm = 30
+model = "openai/gpt-oss-120b"      # Groq's limits page, 14 Dec 2026: 100 requests a day, 10 a minute
+daily_requests = 100
+rpm = 10
 
 [[providers]]
 name = "gemini"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
 api_key = "${GEMINI_API_KEY}"
-model = "gemini-2.5-flash"
-daily_requests = 250
-rpm = 10
+model = "gemini-3.5-flash-lite"    # see your own numbers at aistudio.google.com/rate-limit
+daily_requests = 500
+rpm = 15
 
 [[providers]]
 name = "cloudflare"
 base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
 api_key = "${CLOUDFLARE_API_TOKEN}"
 model = "@cf/meta/llama-3.1-8b-instruct"
-daily_requests = 1000
+daily_requests = 1000                # the free allowance is 10,000 neurons a day, reset 00:00 UTC
 
 [[providers]]
 name = "openrouter"
 base_url = "https://openrouter.ai/api/v1"
 api_key = "${OPENROUTER_API_KEY}"
-model = "meta-llama/llama-3.3-70b-instruct:free"
-daily_requests = 50
+model = "openrouter/free"          # picks one of OpenRouter's free models for you
+daily_requests = 50                  # 1000 once you have bought 10 credits in total
 rpm = 20
 headers = { "X-Title" = "Tokenfair" }
+
+# Mistral's free "Experiment" plan (needs a verified phone number; requests may be used for training).
+[[providers]]
+name = "mistral"
+base_url = "https://api.mistral.ai/v1"
+api_key = "${MISTRAL_API_KEY}"
+model = "mistral-small-latest"
+# Mistral shows this plan's limits in its console (Limits page); set daily_requests / rpm to match.
 
 # Local model through Ollama (docker compose --profile ollama up -d).
 [[providers]]
@@ -73,8 +81,8 @@ enabled = false
 # A client can also ask for a route or a provider by name as the model.
 # ---------------------------------------------------------------------------
 [routes]
-default = ["groq", "gemini", "cloudflare", "openrouter", "ollama"]
-arabic = ["gemini", "groq", "openrouter", "cloudflare"]
+default = ["groq", "gemini", "cloudflare", "openrouter", "mistral", "ollama"]
+arabic = ["gemini", "mistral", "groq", "openrouter", "cloudflare"]
 fast = ["groq", "cloudflare"]
 
 # ---------------------------------------------------------------------------

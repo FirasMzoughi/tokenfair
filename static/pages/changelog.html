@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Changelog · Tokenfair</title>
+<meta name="description" content="What changed in each version. Newest first.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="doc">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<!--hdr--><header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/docs" class="hide-md" data-i18n="nav.docs">Docs</a><a href="/lovable" class="hide-md" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" class="hide-md" data-i18n="nav.keys">Free API keys</a><a href="/playground" class="hide-md" data-i18n="nav.try">Playground</a><a href="https://github.com/FirasMzoughi/tokenfair" class="hide-md" rel="noopener">GitHub</a>
+      <div class="langsel"><button class="lang" type="button" data-lang-btn aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.6 3.9 2.6 6.25S9.8 12.35 8 14.25C6.2 12.35 5.4 10.35 5.4 8S6.2 3.65 8 1.75z"/></svg><span data-lang-name>English</span></button><div class="langlist" data-lang-list hidden></div></div>
+      <button class="menu-btn show-md" type="button" data-menu aria-expanded="false"><span class="sr-only" data-i18n="nav.menu">Menu</span><i></i><i></i></button>
+    </nav>
+  </div>
+  <div class="menu-sheet" data-menu-sheet hidden><div class="wrap"><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" data-i18n="nav.keys">Free API keys</a><a href="/playground" data-i18n="nav.try">Playground</a><a href="/providers" data-i18n="nav.providers">Providers</a><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a><a href="/faq" data-i18n="nav.faq">FAQ</a><a href="/status" data-i18n="nav.status">Status</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></div></div>
+</header><!--/hdr-->
+<main id="main">
+  <section class="band">
+    <div class="wrap framed doc-hero">
+      
+      <p class="label mono intro"><span>07</span><span data-i18n="nav.changelog">Changelog</span></p>
+      <h1 class="doc-h1 intro" data-i18n="d.changelog.h">Changelog</h1>
+      <p class="lead intro" data-i18n="d.changelog.p">What changed in each version. Newest first.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap framed doc-wrap">
+      <aside class="toc" aria-label="On this page"><p class="mono toc-h" data-i18n="doc.onpage">On this page</p><ol data-toc></ol></aside>
+      <div class="doc-main">
+        
+        <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
+        <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
+<h2 id="v010">0.1.0 · December 2026</h2>
+<p class="mono checked">First version, not tagged yet.</p>
+<ul>
+<li>One Rust program, about 5 MB, with an OpenAI-compatible <code>/v1/chat/completions</code> and streaming.</li>
+<li>Pools Groq, Gemini, Cloudflare Workers AI, OpenRouter, Mistral and Ollama, and moves to the next provider on 429, 5xx or a timeout.</li>
+<li>Daily request and token shares for each signed-in Supabase user, each visitor and the whole app.</li>
+<li>Browser keys locked to your domains, and a one-line SDK for Lovable and Bolt.</li>
+<li>Kind messages in 20 languages when a share runs out, with the time it renews.</li>
+<li>An Arabic route, Telegram alerts before a provider runs dry, a dashboard and a public status page.</li>
+<li>A website in 20 languages, with guides for free API keys and self-hosting.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul><li>Arabic model tests, to pick the best free model for Arabic.</li><li>A pre-built Docker image and release files.</li><li>A hosted version, later, for people who don't want a server.</li></ul>
+</article>
+        <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
+<h2 id="v010">0.1.0 · ديسمبر 2026</h2>
+<p class="checked">الإصدار الأول، لم يُوسم بعد.</p>
+<ul>
+<li>برنامج Rust واحد، نحو 5 MB، بواجهة <code>/v1/chat/completions</code> متوافقة مع OpenAI مع البث المباشر.</li>
+<li>يجمع Groq وGemini وCloudflare Workers AI وOpenRouter وMistral وOllama، وينتقل للمزود التالي عند 429 أو 5xx أو انتهاء المهلة.</li>
+<li>حصص يومية من الطلبات والكلمات لكل مستخدم Supabase مسجّل، ولكل زائر، وللتطبيق كله.</li>
+<li>مفاتيح متصفح مقفلة على نطاقاتك، ومكتبة بسطر واحد لـ Lovable وBolt.</li>
+<li>رسائل لطيفة بعشرين لغة حين تنفد الحصة، مع وقت تجددها.</li>
+<li>مسار للعربية، وتنبيهات تيليغرام قبل أن تنفد حصة مزود، ولوحة تحكم، وصفحة حالة عامة.</li>
+<li>موقع بعشرين لغة، مع أدلة لمفاتيح API المجانية والاستضافة الذاتية.</li>
+</ul>
+<h2 id="next">القادم</h2>
+<ul><li>اختبار النماذج بالعربية لاختيار أفضل نموذج مجاني لها.</li><li>صورة Docker جاهزة وملفات إصدار.</li><li>نسخة مستضافة لاحقًا لمن لا يريد خادمًا.</li></ul>
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+<!--ftr--><footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about"><span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span><p class="muted" data-i18n="foot.tag">Free AI for every user of your app, fairly shared.</p><p class="muted small" data-i18n="foot.lic">MIT licensed, no tracking</p></div>
+    <div><p class="foot-h" data-i18n="foot.product">Product</p><ul><li><a href="/playground" data-i18n="nav.try">Playground</a></li><li><a href="/admin" data-i18n="nav.dash">Dashboard</a></li><li><a href="/status" data-i18n="nav.status">Status</a></li><li><a href="/changelog" data-i18n="nav.changelog">Changelog</a></li></ul></div><div><p class="foot-h" data-i18n="foot.guides">Guides</p><ul><li><a href="/docs" data-i18n="nav.docs">Docs</a></li><li><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a></li><li><a href="/keys" data-i18n="nav.keys">Free API keys</a></li><li><a href="/providers" data-i18n="nav.providers">Providers</a></li><li><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a></li></ul></div><div><p class="foot-h" data-i18n="foot.project">Project</p><ul><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/faq" data-i18n="nav.faq">FAQ</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></li></ul></div>
+  </div>
+</footer><!--/ftr-->
+</body>
+</html>

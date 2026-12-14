@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Documentation · Tokenfair</title>
+<meta name="description" content="Everything you need to run Tokenfair and call it from your app, in one page.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="doc">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<!--hdr--><header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/docs" class="hide-md" aria-current="page" data-i18n="nav.docs">Docs</a><a href="/lovable" class="hide-md" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" class="hide-md" data-i18n="nav.keys">Free API keys</a><a href="/playground" class="hide-md" data-i18n="nav.try">Playground</a><a href="https://github.com/FirasMzoughi/tokenfair" class="hide-md" rel="noopener">GitHub</a>
+      <div class="langsel"><button class="lang" type="button" data-lang-btn aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.6 3.9 2.6 6.25S9.8 12.35 8 14.25C6.2 12.35 5.4 10.35 5.4 8S6.2 3.65 8 1.75z"/></svg><span data-lang-name>English</span></button><div class="langlist" data-lang-list hidden></div></div>
+      <button class="menu-btn show-md" type="button" data-menu aria-expanded="false"><span class="sr-only" data-i18n="nav.menu">Menu</span><i></i><i></i></button>
+    </nav>
+  </div>
+  <div class="menu-sheet" data-menu-sheet hidden><div class="wrap"><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" data-i18n="nav.keys">Free API keys</a><a href="/playground" data-i18n="nav.try">Playground</a><a href="/providers" data-i18n="nav.providers">Providers</a><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a><a href="/faq" data-i18n="nav.faq">FAQ</a><a href="/status" data-i18n="nav.status">Status</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></div></div>
+</header><!--/hdr-->
+<main id="main">
+  <section class="band">
+    <div class="wrap framed doc-hero">
+      
+      <p class="label mono intro"><span>01</span><span data-i18n="nav.docs">Docs</span></p>
+      <h1 class="doc-h1 intro" data-i18n="d.docs.h">Documentation</h1>
+      <p class="lead intro" data-i18n="d.docs.p">Everything you need to run Tokenfair and call it from your app, in one page.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap framed doc-wrap">
+      <aside class="toc" aria-label="On this page"><p class="mono toc-h" data-i18n="doc.onpage">On this page</p><ol data-toc></ol></aside>
+      <div class="doc-main">
+        
+        <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
+        <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
+<h2 id="overview">How it fits together</h2>
+<p>Tokenfair is one small program that sits between your app and free AI providers. Your app talks to it like it talks to OpenAI. Tokenfair picks a provider that still has quota, counts what each person uses, and stops a person politely when their daily share is used.</p>
+<div class="doc-cards"><a class="doc-card" href="/self-host"><b>1. Run it</b><span>On a free Oracle server, or any Linux box with Docker.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/keys"><b>2. Add free keys</b><span>Step by step for Groq, Gemini, Cloudflare, OpenRouter, Mistral.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/lovable"><b>3. Connect your app</b><span>One line for Lovable and Bolt, or the OpenAI SDK.</span><i aria-hidden="true">→</i></a></div>
+<h2 id="keys">Tokenfair keys</h2>
+<p>Your apps never see the providers' keys. They use Tokenfair's own keys, which <code>./install.sh</code> creates in <code>.env</code>. Make more with <code>tokenfair keygen server</code> or <code>tokenfair keygen browser</code>.</p>
+<div class="doc-table"><table><thead><tr><th>Key</th><th>Starts with</th><th>Where it goes</th><th>Who it counts</th></tr></thead><tbody><tr><td>Server key</td><td><code>tf_sk_</code></td><td>Your backend only</td><td>The user id you send in <code>X-Tokenfair-User</code></td></tr><tr><td>Browser key</td><td><code>tf_pk_</code></td><td>Safe in a web page</td><td>Signed-in Supabase users, or each visitor by IP</td></tr></tbody></table></div>
+<p>A browser key only works from the sites in its <code>allowed_origins</code>. Add your app's domain before you use it:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div><pre id="c1" dir="ltr">[[keys]]
+name = &quot;web&quot;
+key = &quot;${TOKENFAIR_BROWSER_KEY}&quot;
+kind = &quot;browser&quot;
+allowed_origins = [&quot;https://myapp.lovable.app&quot;, &quot;http://localhost:*&quot;]
+user_daily_requests = 30     # each signed-in user
+anon_daily_requests = 5      # each visitor who is not signed in
+app_daily_requests = 3000    # the whole app</pre></div>
+<h2 id="browser">From a web page</h2>
+<p>Add the script once. It finds the signed-in Supabase user by itself and sends their session, so each person gets their own share.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">index.html</span><button class="copy" type="button" data-copy="c2" data-i18n="copy">Copy</button></div><pre id="c2" dir="ltr">&lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const reply = await tokenfair.chat(&quot;Write a welcome message&quot;);
+  // streaming, with history:
+  await tokenfair.chat(messages, { onToken: (t) =&gt; out.textContent += t });
+&lt;/script&gt;</pre></div>
+<h2 id="server">From your backend</h2>
+<p>Any OpenAI SDK works. Point it at your Tokenfair address and send your own user id in <code>X-Tokenfair-User</code>.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c3" data-i18n="copy">Copy</button></div><pre id="c3" dir="ltr">import OpenAI from &quot;openai&quot;;
+
+const ai = new OpenAI({
+  baseURL: &quot;https://ai.example.com/v1&quot;,
+  apiKey: process.env.TOKENFAIR_KEY,          // tf_sk_...
+  defaultHeaders: { &quot;X-Tokenfair-User&quot;: user.id },
+});
+
+const r = await ai.chat.completions.create({
+  model: &quot;auto&quot;,
+  messages: [{ role: &quot;user&quot;, content: &quot;Hello!&quot; }],
+});</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c4" data-i18n="copy">Copy</button></div><pre id="c4" dir="ltr">from openai import OpenAI
+
+ai = OpenAI(base_url=&quot;https://ai.example.com/v1&quot;, api_key=os.environ[&quot;TOKENFAIR_KEY&quot;])
+r = ai.chat.completions.create(
+    model=&quot;auto&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello!&quot;}],
+    extra_headers={&quot;X-Tokenfair-User&quot;: user_id},
+)</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c5" data-i18n="copy">Copy</button></div><pre id="c5" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; \
+  -H &quot;X-Tokenfair-User: user-42&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello!&quot;}]}&#x27;</pre></div>
+<p>If your backend has the user's Supabase access token, send it in <code>X-User-Token</code> instead. Tokenfair then checks it and uses the Supabase user id.</p>
+<h2 id="login">Per-user shares with Supabase</h2>
+<p>Set <code>SUPABASE_URL</code> in <code>.env</code>. Tokenfair reads your project's public signing keys from it and checks every session. Projects that still use the old shared secret also set <code>SUPABASE_JWT_SECRET</code>. With <code>require_login = true</code> on a browser key, only signed-in people can call it.</p>
+<h2 id="routes">Models and routes</h2>
+<p>Send <code>"model": "auto"</code> and Tokenfair tries the providers in the <code>default</code> route, in order. Prompts written mostly in Arabic use the <code>arabic</code> route. You can also ask for a route by name (<code>"fast"</code>) or one provider (<code>"gemini"</code>).</p>
+<h2 id="limits">When a share runs out</h2>
+<p>People never see a bare 429. Tokenfair answers with a short message in their language and the time it renews. With <code>quota_reply = "message"</code> on a browser key, the notice arrives as a normal chat reply. Otherwise it is an error like this:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c6" data-i18n="copy">Copy</button></div><pre id="c6" dir="ltr">{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;user_daily_limit&quot;,
+    &quot;message&quot;: &quot;You&#x27;ve used today&#x27;s AI allowance. It renews in 3 hours and 12 minutes.&quot;,
+    &quot;retry_after_seconds&quot;: 11520,
+    &quot;resets_at&quot;: &quot;2026-12-15T00:00:00Z&quot;
+  }
+}</pre></div>
+<p>The language comes from <code>X-Tokenfair-Lang</code>, then the browser's language, then the prompt itself. Every reply carries <code>X-Tokenfair-Requests-Remaining</code> and <code>X-Tokenfair-Provider</code>.</p>
+<h2 id="alerts">Telegram alerts</h2>
+<p>Create a bot with @BotFather, send it one message, and fill in the two values. Tokenfair writes to you when a provider has used 80% of its day, with the time it will run out at the current pace.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c7" data-i18n="copy">Copy</button></div><pre id="c7" dir="ltr">[alerts]
+telegram_bot_token = &quot;${TELEGRAM_BOT_TOKEN}&quot;
+telegram_chat_id = &quot;${TELEGRAM_CHAT_ID}&quot;
+threshold_percent = 80</pre></div>
+<h2 id="dashboard">Dashboard and status</h2>
+<p><a href="/admin">/admin</a> shows today's requests, tokens, people and each provider, with the admin key from <code>.env</code>. <a href="/status">/status</a> is a public page that shows whether the gateway and its providers are ready, without any numbers about your users.</p>
+<h2 id="upstream">On top of LiteLLM or FreeLLMAPI</h2>
+<p>Already run a gateway? Add it as one provider. Tokenfair keeps doing the per-user shares and messages, and your gateway keeps doing what it does.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c8" data-i18n="copy">Copy</button></div><pre id="c8" dir="ltr">[[providers]]
+name = &quot;litellm&quot;
+base_url = &quot;http://litellm:4000/v1&quot;
+api_key = &quot;${LITELLM_KEY}&quot;
+model = &quot;my-model-group&quot;</pre></div>
+<h2 id="config">All settings</h2>
+<p>Every setting is in one file, explained line by line in <a href="https://github.com/FirasMzoughi/tokenfair/blob/main/tokenfair.example.toml" rel="noopener">tokenfair.example.toml</a>. Counters reset every day at midnight UTC and are kept in <code>state_file</code>, so a restart does not reset anyone's share.</p>
+</article>
+        <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
+<h2 id="overview">كيف تترابط الأجزاء</h2>
+<p>Tokenfair برنامج صغير واحد يقف بين تطبيقك ومزودي الذكاء الاصطناعي المجانيين. يكلّمه تطبيقك كما يكلّم OpenAI. يختار Tokenfair مزودًا بقيت له حصة، ويعدّ ما يستعمله كل شخص، ويوقف الشخص بلطف حين تنتهي حصته اليومية.</p>
+<div class="doc-cards"><a class="doc-card" href="/self-host"><b>١. شغّله</b><span>على خادم Oracle المجاني، أو أي خادم Linux عليه Docker.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/keys"><b>٢. أضف المفاتيح المجانية</b><span>خطوة بخطوة لـ Groq وGemini وCloudflare وOpenRouter وMistral.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/lovable"><b>٣. اربط تطبيقك</b><span>سطر واحد لـ Lovable وBolt، أو مكتبة OpenAI.</span><i aria-hidden="true">→</i></a></div>
+<h2 id="keys">مفاتيح Tokenfair</h2>
+<p>تطبيقاتك لا ترى مفاتيح المزودين أبدًا. تستعمل مفاتيح Tokenfair الخاصة، التي يصنعها <code>./install.sh</code> في ملف <code>.env</code>. اصنع المزيد بالأمر <code>tokenfair keygen server</code> أو <code>tokenfair keygen browser</code>.</p>
+<div class="doc-table"><table><thead><tr><th>المفتاح</th><th>يبدأ بـ</th><th>مكانه</th><th>من يُحسب</th></tr></thead><tbody><tr><td>مفتاح الخادم</td><td><code>tf_sk_</code></td><td>خادمك فقط</td><td>معرّف المستخدم الذي ترسله في <code>X-Tokenfair-User</code></td></tr><tr><td>مفتاح المتصفح</td><td><code>tf_pk_</code></td><td>آمن داخل صفحة الويب</td><td>مستخدمو Supabase المسجلون، أو كل زائر حسب عنوان IP</td></tr></tbody></table></div>
+<p>مفتاح المتصفح لا يعمل إلا من المواقع المكتوبة في <code>allowed_origins</code>. أضف نطاق تطبيقك قبل استعماله:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c9" data-i18n="copy">نسخ</button></div><pre id="c9" dir="ltr">[[keys]]
+name = &quot;web&quot;
+key = &quot;${TOKENFAIR_BROWSER_KEY}&quot;
+kind = &quot;browser&quot;
+allowed_origins = [&quot;https://myapp.lovable.app&quot;, &quot;http://localhost:*&quot;]
+user_daily_requests = 30     # each signed-in user
+anon_daily_requests = 5      # each visitor who is not signed in
+app_daily_requests = 3000    # the whole app</pre></div>
+<h2 id="browser">من صفحة ويب</h2>
+<p>أضف السكربت مرة واحدة. يجد مستخدم Supabase المسجّل وحده ويرسل جلسته، فيأخذ كل شخص حصته الخاصة.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">index.html</span><button class="copy" type="button" data-copy="c10" data-i18n="copy">نسخ</button></div><pre id="c10" dir="ltr">&lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const reply = await tokenfair.chat(&quot;Write a welcome message&quot;);
+  // streaming, with history:
+  await tokenfair.chat(messages, { onToken: (t) =&gt; out.textContent += t });
+&lt;/script&gt;</pre></div>
+<h2 id="server">من خادمك</h2>
+<p>أي مكتبة OpenAI تعمل. وجّهها إلى عنوان Tokenfair وأرسل معرّف المستخدم في <code>X-Tokenfair-User</code>.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c11" data-i18n="copy">نسخ</button></div><pre id="c11" dir="ltr">import OpenAI from &quot;openai&quot;;
+
+const ai = new OpenAI({
+  baseURL: &quot;https://ai.example.com/v1&quot;,
+  apiKey: process.env.TOKENFAIR_KEY,          // tf_sk_...
+  defaultHeaders: { &quot;X-Tokenfair-User&quot;: user.id },
+});
+
+const r = await ai.chat.completions.create({
+  model: &quot;auto&quot;,
+  messages: [{ role: &quot;user&quot;, content: &quot;Hello!&quot; }],
+});</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c12" data-i18n="copy">نسخ</button></div><pre id="c12" dir="ltr">from openai import OpenAI
+
+ai = OpenAI(base_url=&quot;https://ai.example.com/v1&quot;, api_key=os.environ[&quot;TOKENFAIR_KEY&quot;])
+r = ai.chat.completions.create(
+    model=&quot;auto&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello!&quot;}],
+    extra_headers={&quot;X-Tokenfair-User&quot;: user_id},
+)</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c13" data-i18n="copy">نسخ</button></div><pre id="c13" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; \
+  -H &quot;X-Tokenfair-User: user-42&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello!&quot;}]}&#x27;</pre></div>
+<p>إذا كان عند خادمك رمز جلسة Supabase للمستخدم، أرسله في <code>X-User-Token</code> بدلًا من ذلك، فيتحقق منه Tokenfair ويستعمل معرّف Supabase.</p>
+<h2 id="login">حصة لكل مستخدم مع Supabase</h2>
+<p>ضع <code>SUPABASE_URL</code> في ملف <code>.env</code>. يقرأ Tokenfair منه مفاتيح التوقيع العامة لمشروعك ويتحقق من كل جلسة. المشاريع التي ما زالت تستعمل السر المشترك القديم تضع <code>SUPABASE_JWT_SECRET</code> أيضًا. ومع <code>require_login = true</code> في مفتاح المتصفح، لا يستعمله إلا من سجّل الدخول.</p>
+<h2 id="routes">النماذج والمسارات</h2>
+<p>أرسل <code>"model": "auto"</code> فيجرب Tokenfair مزودي مسار <code>default</code> بالترتيب. الطلبات المكتوبة بالعربية في أغلبها تذهب إلى مسار <code>arabic</code>. ويمكنك طلب مسار باسمه (<code>"fast"</code>) أو مزود واحد (<code>"gemini"</code>).</p>
+<h2 id="limits">حين تنتهي الحصة</h2>
+<p>لا يرى أحد الخطأ 429 وحده. يجيب Tokenfair برسالة قصيرة بلغة الشخص مع وقت تجدد الحصة. ومع <code>quota_reply = "message"</code> في مفتاح المتصفح، تصل الرسالة كرد عادي في المحادثة. وإلا فهي خطأ بهذا الشكل:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c14" data-i18n="copy">نسخ</button></div><pre id="c14" dir="ltr">{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;user_daily_limit&quot;,
+    &quot;message&quot;: &quot;You&#x27;ve used today&#x27;s AI allowance. It renews in 3 hours and 12 minutes.&quot;,
+    &quot;retry_after_seconds&quot;: 11520,
+    &quot;resets_at&quot;: &quot;2026-12-15T00:00:00Z&quot;
+  }
+}</pre></div>
+<p>اللغة تؤخذ من <code>X-Tokenfair-Lang</code>، ثم من لغة المتصفح، ثم من نص الطلب نفسه. وكل رد يحمل <code>X-Tokenfair-Requests-Remaining</code> و<code>X-Tokenfair-Provider</code>.</p>
+<h2 id="alerts">تنبيهات تيليغرام</h2>
+<p>أنشئ بوتًا عبر ‎@BotFather، وأرسل له رسالة واحدة، واملأ القيمتين. يراسلك Tokenfair حين يستعمل مزود 80% من حصة يومه، مع الوقت الذي ستنفد فيه بهذه الوتيرة.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c15" data-i18n="copy">نسخ</button></div><pre id="c15" dir="ltr">[alerts]
+telegram_bot_token = &quot;${TELEGRAM_BOT_TOKEN}&quot;
+telegram_chat_id = &quot;${TELEGRAM_CHAT_ID}&quot;
+threshold_percent = 80</pre></div>
+<h2 id="dashboard">لوحة التحكم وصفحة الحالة</h2>
+<p>تعرض <a href="/admin">‎/admin</a> طلبات اليوم وكلماته والأشخاص وكل مزود، بمفتاح الإدارة من <code>.env</code>. وصفحة <a href="/status">‎/status</a> عامة، تبيّن هل البوابة ومزودوها جاهزون، دون أي أرقام عن مستخدميك.</p>
+<h2 id="upstream">فوق LiteLLM أو FreeLLMAPI</h2>
+<p>عندك بوابة أصلًا؟ أضفها كمزود واحد. يبقى Tokenfair مسؤولًا عن حصص المستخدمين ورسائلهم، وتبقى بوابتك تعمل كما هي.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c16" data-i18n="copy">نسخ</button></div><pre id="c16" dir="ltr">[[providers]]
+name = &quot;litellm&quot;
+base_url = &quot;http://litellm:4000/v1&quot;
+api_key = &quot;${LITELLM_KEY}&quot;
+model = &quot;my-model-group&quot;</pre></div>
+<h2 id="config">كل الإعدادات</h2>
+<p>كل إعداد في ملف واحد، مشروح سطرًا سطرًا في <a href="https://github.com/FirasMzoughi/tokenfair/blob/main/tokenfair.example.toml" rel="noopener">tokenfair.example.toml</a>. العدادات تتجدد كل يوم عند منتصف الليل بتوقيت UTC وتُحفظ في <code>state_file</code>، فإعادة التشغيل لا تعيد حصة أحد.</p>
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+<!--ftr--><footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about"><span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span><p class="muted" data-i18n="foot.tag">Free AI for every user of your app, fairly shared.</p><p class="muted small" data-i18n="foot.lic">MIT licensed, no tracking</p></div>
+    <div><p class="foot-h" data-i18n="foot.product">Product</p><ul><li><a href="/playground" data-i18n="nav.try">Playground</a></li><li><a href="/admin" data-i18n="nav.dash">Dashboard</a></li><li><a href="/status" data-i18n="nav.status">Status</a></li><li><a href="/changelog" data-i18n="nav.changelog">Changelog</a></li></ul></div><div><p class="foot-h" data-i18n="foot.guides">Guides</p><ul><li><a href="/docs" data-i18n="nav.docs">Docs</a></li><li><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a></li><li><a href="/keys" data-i18n="nav.keys">Free API keys</a></li><li><a href="/providers" data-i18n="nav.providers">Providers</a></li><li><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a></li></ul></div><div><p class="foot-h" data-i18n="foot.project">Project</p><ul><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/faq" data-i18n="nav.faq">FAQ</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></li></ul></div>
+  </div>
+</footer><!--/ftr-->
+</body>
+</html>

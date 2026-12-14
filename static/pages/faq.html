@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Questions and answers · Tokenfair</title>
+<meta name="description" content="Short answers to what people ask before they install Tokenfair.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="doc">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<!--hdr--><header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/docs" class="hide-md" data-i18n="nav.docs">Docs</a><a href="/lovable" class="hide-md" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" class="hide-md" data-i18n="nav.keys">Free API keys</a><a href="/playground" class="hide-md" data-i18n="nav.try">Playground</a><a href="https://github.com/FirasMzoughi/tokenfair" class="hide-md" rel="noopener">GitHub</a>
+      <div class="langsel"><button class="lang" type="button" data-lang-btn aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.6 3.9 2.6 6.25S9.8 12.35 8 14.25C6.2 12.35 5.4 10.35 5.4 8S6.2 3.65 8 1.75z"/></svg><span data-lang-name>English</span></button><div class="langlist" data-lang-list hidden></div></div>
+      <button class="menu-btn show-md" type="button" data-menu aria-expanded="false"><span class="sr-only" data-i18n="nav.menu">Menu</span><i></i><i></i></button>
+    </nav>
+  </div>
+  <div class="menu-sheet" data-menu-sheet hidden><div class="wrap"><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" data-i18n="nav.keys">Free API keys</a><a href="/playground" data-i18n="nav.try">Playground</a><a href="/providers" data-i18n="nav.providers">Providers</a><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a><a href="/faq" data-i18n="nav.faq">FAQ</a><a href="/status" data-i18n="nav.status">Status</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></div></div>
+</header><!--/hdr-->
+<main id="main">
+  <section class="band">
+    <div class="wrap framed doc-hero">
+      
+      <p class="label mono intro"><span>06</span><span data-i18n="nav.faq">FAQ</span></p>
+      <h1 class="doc-h1 intro" data-i18n="d.faq.h">Questions and answers</h1>
+      <p class="lead intro" data-i18n="d.faq.p">Short answers to what people ask before they install Tokenfair.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap framed doc-wrap">
+      <aside class="toc" aria-label="On this page"><p class="mono toc-h" data-i18n="doc.onpage">On this page</p><ol data-toc></ol></aside>
+      <div class="doc-main">
+        
+        <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
+        <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
+<h2 id="basics">The basics</h2>
+<div class="faq"><details><summary>Is it really free?</summary><div><p>Tokenfair is free and open source under the MIT license. The AI comes from the providers' free plans, with your own keys. You pay nothing unless you choose a paid plan with a provider.</p></div></details><details><summary>Is pooling free plans allowed?</summary><div><p>You use your own keys for your own app, and each provider's terms still apply. Tokenfair does not collect other people's keys and does not resell anything. Read each provider's terms before you launch.</p></div></details><details><summary>Can I run a real product on it?</summary><div><p>Free plans can change or shrink without notice, so treat them as a way to start and to test. When your app grows, add a paid key as one more provider and keep the same per-user shares.</p></div></details><details><summary>What happens when every provider is out?</summary><div><p>The person gets a short, kind message in their language with the time it renews. Add Ollama as the last provider and there is always an answer.</p></div></details></div>
+<h2 id="apps">Your app</h2>
+<div class="faq"><details><summary>Do I need Supabase?</summary><div><p>No. With Supabase, each signed-in user gets their own share. Without it, use a server key and send your own user id, or let visitors share a per-IP allowance.</p></div></details><details><summary>Does it work outside Lovable and Bolt?</summary><div><p>Yes. Any app that can call the OpenAI API works: Node, Python, Go, PHP, mobile apps, n8n and more. See the <a href="/docs">docs</a>.</p></div></details><details><summary>Can people steal the browser key?</summary><div><p>They can read it, but it only works from the sites in its allowed list, and every user and visitor has a daily cap. The providers' keys never leave your server.</p></div></details><details><summary>Which languages do the messages use?</summary><div><p>The pages come in 20 languages. The messages people see when a share runs out come in the same 20, picked from their browser or their prompt.</p></div></details></div>
+<h2 id="compare">Compared with others</h2>
+<div class="faq"><details><summary>How is it different from LiteLLM or OpenRouter?</summary><div><p>Those serve one developer. Tokenfair serves the people using your app: each signed-in person has their own daily share, and the browser key is safe in a web page. You can also put Tokenfair in front of LiteLLM.</p></div></details><details><summary>Will there be a hosted version?</summary><div><p>Maybe later, for people who don't want a server. For now everything runs on your own machine.</p></div></details></div>
+</article>
+        <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
+<h2 id="basics">الأساسيات</h2>
+<div class="faq"><details><summary>هل هو مجاني فعلًا؟</summary><div><p>Tokenfair مجاني ومفتوح المصدر برخصة MIT. والذكاء الاصطناعي يأتي من الخطط المجانية للمزودين، بمفاتيحك أنت. لا تدفع شيئًا إلا إذا اخترت خطة مدفوعة عند مزود.</p></div></details><details><summary>هل تجميع الخطط المجانية مسموح؟</summary><div><p>أنت تستعمل مفاتيحك لتطبيقك، وشروط كل مزود تبقى سارية. لا يجمع Tokenfair مفاتيح الآخرين ولا يعيد بيع أي شيء. اقرأ شروط كل مزود قبل الإطلاق.</p></div></details><details><summary>هل أبني عليه منتجًا حقيقيًا؟</summary><div><p>الخطط المجانية قد تتغير أو تصغر دون إنذار، فاعتبرها طريقة للبداية والتجربة. حين يكبر تطبيقك، أضف مفتاحًا مدفوعًا كمزود إضافي وتبقى حصص المستخدمين كما هي.</p></div></details><details><summary>ماذا يحدث حين تنفد حصص كل المزودين؟</summary><div><p>يرى الشخص رسالة قصيرة ولطيفة بلغته مع وقت التجدد. أضف Ollama كآخر مزود فيبقى هناك جواب دائمًا.</p></div></details></div>
+<h2 id="apps">تطبيقك</h2>
+<div class="faq"><details><summary>هل أحتاج Supabase؟</summary><div><p>لا. مع Supabase يأخذ كل مستخدم مسجّل حصته. ودونه استعمل مفتاح الخادم وأرسل معرّف المستخدم بنفسك، أو اترك الزوار يتشاركون حصة لكل عنوان IP.</p></div></details><details><summary>هل يعمل خارج Lovable وBolt؟</summary><div><p>نعم. أي تطبيق يستطيع استدعاء واجهة OpenAI يعمل: Node وPython وGo وPHP وتطبيقات الهاتف وn8n وغيرها. انظر <a href="/docs">التوثيق</a>.</p></div></details><details><summary>هل يمكن سرقة مفتاح المتصفح؟</summary><div><p>يمكن قراءته، لكنه لا يعمل إلا من المواقع المسموحة، ولكل مستخدم وزائر حد يومي. ومفاتيح المزودين لا تغادر خادمك أبدًا.</p></div></details><details><summary>بأي لغة تظهر الرسائل؟</summary><div><p>الصفحات بعشرين لغة، ورسائل انتهاء الحصة بالعشرين نفسها، تُختار من لغة المتصفح أو من نص الطلب.</p></div></details></div>
+<h2 id="compare">مقارنة بغيره</h2>
+<div class="faq"><details><summary>ما الفرق بينه وبين LiteLLM أو OpenRouter؟</summary><div><p>تلك تخدم مطورًا واحدًا. Tokenfair يخدم من يستعمل تطبيقك: لكل شخص مسجّل حصته اليومية، ومفتاح المتصفح آمن داخل الصفحة. ويمكنك وضع Tokenfair أمام LiteLLM أيضًا.</p></div></details><details><summary>هل ستكون هناك نسخة مستضافة؟</summary><div><p>ربما لاحقًا، لمن لا يريد خادمًا. الآن كل شيء يعمل على جهازك أنت.</p></div></details></div>
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+<!--ftr--><footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about"><span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span><p class="muted" data-i18n="foot.tag">Free AI for every user of your app, fairly shared.</p><p class="muted small" data-i18n="foot.lic">MIT licensed, no tracking</p></div>
+    <div><p class="foot-h" data-i18n="foot.product">Product</p><ul><li><a href="/playground" data-i18n="nav.try">Playground</a></li><li><a href="/admin" data-i18n="nav.dash">Dashboard</a></li><li><a href="/status" data-i18n="nav.status">Status</a></li><li><a href="/changelog" data-i18n="nav.changelog">Changelog</a></li></ul></div><div><p class="foot-h" data-i18n="foot.guides">Guides</p><ul><li><a href="/docs" data-i18n="nav.docs">Docs</a></li><li><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a></li><li><a href="/keys" data-i18n="nav.keys">Free API keys</a></li><li><a href="/providers" data-i18n="nav.providers">Providers</a></li><li><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a></li></ul></div><div><p class="foot-h" data-i18n="foot.project">Project</p><ul><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/faq" data-i18n="nav.faq">FAQ</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></li></ul></div>
+  </div>
+</footer><!--/ftr-->
+</body>
+</html>

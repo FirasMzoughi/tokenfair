@@ -94,7 +94,11 @@ impl AppState {
 
 pub fn router(st: Arc<AppState>) -> Router {
     let limit = st.cfg.server.max_body_bytes;
-    Router::new()
+    let mut r = Router::new();
+    for p in web::DOC_PATHS {
+        r = r.route(p, get(web::doc));
+    }
+    r
         .route("/v1/chat/completions", post(chat).options(preflight))
         .route("/chat/completions", post(chat).options(preflight))
         .route("/v1/models", get(models).options(preflight))
@@ -109,6 +113,7 @@ pub fn router(st: Arc<AppState>) -> Router {
         .route("/assets/app.js", get(web::app_js))
         .route("/assets/stage.js", get(web::stage_js))
         .route("/favicon.svg", get(web::favicon))
+        .route("/assets/i18n/{file}", get(web::i18n))
         .layer(DefaultBodyLimit::max(limit))
         .with_state(st)
 }

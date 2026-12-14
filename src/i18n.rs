@@ -1,30 +1,69 @@
-//! End-user messages in English, Arabic and French.
+//! End-user messages in 20 languages.
 //! The person using an app should never see a raw "429".
+//!
+//! English, Arabic and French are written here by hand. The other languages
+//! come from the `gw.*` keys of the website's translation files in
+//! `static/i18n/`, so one file per language holds every string.
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lang {
     En,
     Ar,
     Fr,
+    Es,
+    It,
+    Hi,
+    Tr,
+    De,
+    Pt,
+    Ru,
+    Zh,
+    Ja,
+    Ko,
+    Id,
+    Vi,
+    Pl,
+    Nl,
+    Uk,
+    Fa,
+    Ur,
 }
+
+const ALL: [(Lang, &str); 20] = [
+    (Lang::En, "en"),
+    (Lang::Ar, "ar"),
+    (Lang::Fr, "fr"),
+    (Lang::Es, "es"),
+    (Lang::It, "it"),
+    (Lang::Hi, "hi"),
+    (Lang::Tr, "tr"),
+    (Lang::De, "de"),
+    (Lang::Pt, "pt"),
+    (Lang::Ru, "ru"),
+    (Lang::Zh, "zh"),
+    (Lang::Ja, "ja"),
+    (Lang::Ko, "ko"),
+    (Lang::Id, "id"),
+    (Lang::Vi, "vi"),
+    (Lang::Pl, "pl"),
+    (Lang::Nl, "nl"),
+    (Lang::Uk, "uk"),
+    (Lang::Fa, "fa"),
+    (Lang::Ur, "ur"),
+];
 
 impl Lang {
     pub fn code(self) -> &'static str {
-        match self {
-            Lang::En => "en",
-            Lang::Ar => "ar",
-            Lang::Fr => "fr",
-        }
+        ALL.iter().find(|(l, _)| *l == self).map(|(_, c)| *c).unwrap_or("en")
     }
 
     pub fn parse(code: &str) -> Option<Lang> {
         let primary = code.trim().split(['-', '_']).next()?.to_ascii_lowercase();
-        match primary.as_str() {
-            "en" => Some(Lang::En),
-            "ar" => Some(Lang::Ar),
-            "fr" => Some(Lang::Fr),
-            _ => None,
-        }
+        let primary = if primary == "in" { "id".to_string() } else { primary };
+        ALL.iter().find(|(_, c)| *c == primary).map(|(l, _)| *l)
     }
 
     /// Pick from an `Accept-Language` header, in the order the browser gives.
@@ -64,8 +103,74 @@ impl Msg {
     }
 }
 
+fn key(msg: Msg) -> &'static str {
+    match msg {
+        Msg::UserQuota => "gw.user",
+        Msg::AnonQuota => "gw.anon",
+        Msg::AppQuota => "gw.app",
+        Msg::RateLimit => "gw.rate",
+        Msg::LoginRequired => "gw.login",
+        Msg::SessionInvalid => "gw.session",
+        Msg::OriginNotAllowed => "gw.origin",
+        Msg::InvalidKey => "gw.key",
+        Msg::ProvidersBusy => "gw.busy",
+        Msg::BadRequest => "gw.bad",
+    }
+}
+
+fn file(lang: Lang) -> &'static str {
+    match lang {
+        Lang::Es => include_str!("../static/i18n/es.json"),
+        Lang::It => include_str!("../static/i18n/it.json"),
+        Lang::Hi => include_str!("../static/i18n/hi.json"),
+        Lang::Tr => include_str!("../static/i18n/tr.json"),
+        Lang::De => include_str!("../static/i18n/de.json"),
+        Lang::Pt => include_str!("../static/i18n/pt.json"),
+        Lang::Ru => include_str!("../static/i18n/ru.json"),
+        Lang::Zh => include_str!("../static/i18n/zh.json"),
+        Lang::Ja => include_str!("../static/i18n/ja.json"),
+        Lang::Ko => include_str!("../static/i18n/ko.json"),
+        Lang::Id => include_str!("../static/i18n/id.json"),
+        Lang::Vi => include_str!("../static/i18n/vi.json"),
+        Lang::Pl => include_str!("../static/i18n/pl.json"),
+        Lang::Nl => include_str!("../static/i18n/nl.json"),
+        Lang::Uk => include_str!("../static/i18n/uk.json"),
+        Lang::Fa => include_str!("../static/i18n/fa.json"),
+        Lang::Ur => include_str!("../static/i18n/ur.json"),
+        Lang::En | Lang::Ar | Lang::Fr => "{}",
+    }
+}
+
+/// The gateway's strings for one language, read once from its translation file.
+fn table(lang: Lang) -> &'static HashMap<String, String> {
+    static TABLES: OnceLock<Vec<HashMap<String, String>>> = OnceLock::new();
+    let all = TABLES.get_or_init(|| {
+        ALL.iter()
+            .map(|(l, _)| {
+                let full: HashMap<String, serde_json::Value> = serde_json::from_str(file(*l)).unwrap_or_default();
+                full.into_iter()
+                    .filter(|(k, _)| k.starts_with("gw."))
+                    .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
+                    .collect()
+            })
+            .collect()
+    });
+    &all[ALL.iter().position(|(l, _)| *l == lang).unwrap_or(0)]
+}
+
+/// One string from a translation file, or None so the caller falls back to English.
+fn lookup(lang: Lang, key: &str) -> Option<&'static str> {
+    table(lang).get(key).map(String::as_str).filter(|s| !s.trim().is_empty())
+}
+
 /// Text for the end user. `wait_secs` fills "in 3 hours and 20 minutes".
 pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
+    if !matches!(lang, Lang::En | Lang::Ar | Lang::Fr) {
+        if let Some(t) = lookup(lang, key(msg)) {
+            return t.replace("{w}", &duration(wait_secs.unwrap_or(0).max(60), lang));
+        }
+        return text(msg, Lang::En, wait_secs);
+    }
     let w = duration(wait_secs.unwrap_or(0).max(60), lang);
     match (lang, msg) {
         (Lang::En, Msg::UserQuota) => format!("You've used today's AI allowance. It renews in {w}."),
@@ -100,6 +205,7 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::Fr, Msg::InvalidKey) => "Cette clé Tokenfair n'est pas valide.".into(),
         (Lang::Fr, Msg::ProvidersBusy) => format!("Toutes les sources d'IA gratuites sont occupées. Réessayez dans {w}."),
         (Lang::Fr, Msg::BadRequest) => "La requête n'a pas pu être lue.".into(),
+        _ => unreachable!("other languages return above"),
     }
 }
 
@@ -115,11 +221,22 @@ fn duration(secs: i64, lang: Lang) -> String {
         Lang::En => " and ",
         Lang::Ar => " و",
         Lang::Fr => " et ",
+        other => lookup(other, "gw.and").unwrap_or(" and "),
     };
     parts.join(joiner)
 }
 
 fn unit(n: i64, hour: bool, lang: Lang) -> String {
+    match lang {
+        Lang::En | Lang::Ar | Lang::Fr => {}
+        other => {
+            let (one, many) = if hour { ("gw.h1", "gw.hn") } else { ("gw.m1", "gw.mn") };
+            if let (Some(a), Some(b)) = (lookup(other, one), lookup(other, many)) {
+                return if n == 1 { a.to_string() } else { b.replace("{n}", &n.to_string()) };
+            }
+            return unit(n, hour, Lang::En);
+        }
+    }
     match lang {
         Lang::En => format!("{n} {}{}", if hour { "hour" } else { "minute" }, if n == 1 { "" } else { "s" }),
         Lang::Fr => format!("{n} {}{}", if hour { "heure" } else { "minute" }, if n == 1 { "" } else { "s" }),
@@ -136,6 +253,7 @@ fn unit(n: i64, hour: bool, lang: Lang) -> String {
                 _ => format!("{n} {many}"),
             }
         }
+        _ => unreachable!(),
     }
 }
 
@@ -160,7 +278,10 @@ mod tests {
     fn accept_language_order() {
         assert_eq!(Lang::from_accept_language("de-DE,ar-TN;q=0.9,en;q=0.8"), Some(Lang::Ar));
         assert_eq!(Lang::from_accept_language("fr-FR"), Some(Lang::Fr));
-        assert_eq!(Lang::from_accept_language("de"), None);
+        assert_eq!(Lang::from_accept_language("de"), Some(Lang::De));
+        assert_eq!(Lang::from_accept_language("sw,xx"), None);
+        assert_eq!(Lang::parse("zh-Hans-CN"), Some(Lang::Zh));
+        assert_eq!(Lang::parse("pt_BR"), Some(Lang::Pt));
     }
 
     #[test]
@@ -177,6 +298,20 @@ mod tests {
         assert!(is_mostly_arabic("مرحبا، كيف حالك؟ write"));
         assert!(!is_mostly_arabic("Hello there, مرحبا"));
         assert!(!is_mostly_arabic("12345"));
+    }
+
+    #[test]
+    fn every_language_has_every_message() {
+        for (lang, code) in ALL {
+            for msg in [Msg::UserQuota, Msg::AnonQuota, Msg::AppQuota, Msg::RateLimit, Msg::LoginRequired,
+                Msg::SessionInvalid, Msg::OriginNotAllowed, Msg::InvalidKey, Msg::ProvidersBusy, Msg::BadRequest] {
+                let t = text(msg, lang, Some(2 * 3600 + 5 * 60));
+                assert!(!t.contains("{w}") && !t.contains("{n}"), "{code}: {t}");
+                if !matches!(lang, Lang::En | Lang::Ar | Lang::Fr) {
+                    assert!(lookup(lang, key(msg)).is_some(), "{code} is missing {}", key(msg));
+                }
+            }
+        }
     }
 
     #[test]

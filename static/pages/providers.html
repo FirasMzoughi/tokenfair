@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free AI providers · Tokenfair</title>
+<meta name="description" content="Which free sources Tokenfair pools, what each one gives, and how it picks between them.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="doc">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<!--hdr--><header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/docs" class="hide-md" data-i18n="nav.docs">Docs</a><a href="/lovable" class="hide-md" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" class="hide-md" data-i18n="nav.keys">Free API keys</a><a href="/playground" class="hide-md" data-i18n="nav.try">Playground</a><a href="https://github.com/FirasMzoughi/tokenfair" class="hide-md" rel="noopener">GitHub</a>
+      <div class="langsel"><button class="lang" type="button" data-lang-btn aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.6 3.9 2.6 6.25S9.8 12.35 8 14.25C6.2 12.35 5.4 10.35 5.4 8S6.2 3.65 8 1.75z"/></svg><span data-lang-name>English</span></button><div class="langlist" data-lang-list hidden></div></div>
+      <button class="menu-btn show-md" type="button" data-menu aria-expanded="false"><span class="sr-only" data-i18n="nav.menu">Menu</span><i></i><i></i></button>
+    </nav>
+  </div>
+  <div class="menu-sheet" data-menu-sheet hidden><div class="wrap"><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" data-i18n="nav.keys">Free API keys</a><a href="/playground" data-i18n="nav.try">Playground</a><a href="/providers" data-i18n="nav.providers">Providers</a><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a><a href="/faq" data-i18n="nav.faq">FAQ</a><a href="/status" data-i18n="nav.status">Status</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></div></div>
+</header><!--/hdr-->
+<main id="main">
+  <section class="band">
+    <div class="wrap framed doc-hero">
+      
+      <p class="label mono intro"><span>04</span><span data-i18n="nav.providers">Providers</span></p>
+      <h1 class="doc-h1 intro" data-i18n="d.providers.h">Free AI providers</h1>
+      <p class="lead intro" data-i18n="d.providers.p">Which free sources Tokenfair pools, what each one gives, and how it picks between them.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap framed doc-wrap">
+      <aside class="toc" aria-label="On this page"><p class="mono toc-h" data-i18n="doc.onpage">On this page</p><ol data-toc></ol></aside>
+      <div class="doc-main">
+        
+        <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
+        <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
+<h2 id="table">At a glance</h2>
+<div class="doc-table"><table><thead><tr><th>Provider</th><th>Free limit</th><th>Resets</th><th>Card</th></tr></thead><tbody><tr><td><a href="/keys/groq">Groq</a></td><td>100 a day, 10 a minute (gpt-oss)</td><td>Rolling, per minute and per day</td><td>No</td></tr><tr><td><a href="/keys/gemini">Gemini</a></td><td>Set per model in AI Studio</td><td>Midnight Pacific</td><td>No</td></tr><tr><td><a href="/keys/cloudflare">Cloudflare</a></td><td>10,000 neurons a day</td><td>00:00 UTC</td><td>No</td></tr><tr><td><a href="/keys/openrouter">OpenRouter</a></td><td>50 a day, 20 a minute</td><td>Daily</td><td>No</td></tr><tr><td><a href="/keys/mistral">Mistral</a></td><td>Shown in your console</td><td>Per your plan</td><td>No, phone number</td></tr><tr><td><a href="/keys/ollama">Ollama</a></td><td>No limit, your hardware</td><td>Never</td><td>No</td></tr></tbody></table></div>
+<p class="checked mono">Checked on 14 December 2026 on each provider's own page. Free limits change, so the guides link to the source.</p>
+<h2 id="order">How Tokenfair picks one</h2>
+<p>Each request goes through a route: a list of providers in order. Tokenfair skips a provider that has reached the daily numbers you set, one that is resting after an error, and one without a key. If the chosen one fails, the next one answers in the same request, so the person never sees the failure.</p>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Out of quota</h3><p>The provider said 429 or reached your daily number. It rests until it renews.</p></div></li><li><span class="n mono">2</span><div><h3>Down or slow</h3><p>A 5xx or a timeout. It rests for a short while, then Tokenfair tries it again.</p></div></li><li><span class="n mono">3</span><div><h3>Key refused</h3><p>A 401 or 403. It rests for 10 minutes and the dashboard shows why.</p></div></li></ol>
+<h2 id="others">Other providers</h2>
+<p>Any service that speaks the OpenAI API can be added in a few lines. Cerebras, for example, gives new accounts trial credits that run out after 30 days, so it is not in the default list.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c75" data-i18n="copy">Copy</button></div><pre id="c75" dir="ltr">[[providers]]
+name = &quot;my-provider&quot;
+base_url = &quot;https://api.example.com/v1&quot;   # any OpenAI-compatible address
+api_key = &quot;${MY_PROVIDER_KEY}&quot;
+model = &quot;model-name&quot;
+daily_requests = 500
+rpm = 20</pre></div>
+</article>
+        <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
+<h2 id="table">نظرة سريعة</h2>
+<div class="doc-table"><table><thead><tr><th>المزود</th><th>الحد المجاني</th><th>يتجدد</th><th>بطاقة</th></tr></thead><tbody><tr><td><a href="/keys/groq">Groq</a></td><td>100 في اليوم و10 في الدقيقة (gpt-oss)</td><td>متجدد كل دقيقة وكل يوم</td><td>لا</td></tr><tr><td><a href="/keys/gemini">Gemini</a></td><td>يحدده AI Studio لكل نموذج</td><td>منتصف الليل بتوقيت المحيط الهادئ</td><td>لا</td></tr><tr><td><a href="/keys/cloudflare">Cloudflare</a></td><td>10,000 وحدة في اليوم</td><td>منتصف الليل UTC</td><td>لا</td></tr><tr><td><a href="/keys/openrouter">OpenRouter</a></td><td>50 في اليوم و20 في الدقيقة</td><td>يوميًا</td><td>لا</td></tr><tr><td><a href="/keys/mistral">Mistral</a></td><td>يظهر في لوحتك</td><td>حسب خطتك</td><td>لا، رقم هاتف</td></tr><tr><td><a href="/keys/ollama">Ollama</a></td><td>بلا حد، حسب جهازك</td><td>لا يتجدد</td><td>لا</td></tr></tbody></table></div>
+<p class="checked">تحققت منها في 14 ديسمبر 2026 من صفحة كل مزود. الحدود المجانية تتغير، لذلك تضع الأدلة رابط المصدر.</p>
+<h2 id="order">كيف يختار Tokenfair مزودًا</h2>
+<p>كل طلب يمر عبر مسار: قائمة مزودين بالترتيب. يتخطى Tokenfair المزود الذي بلغ الأرقام اليومية التي وضعتها، والذي يستريح بعد خطأ، والذي بلا مفتاح. وإذا تعطل المزود المختار، يجيب التالي في الطلب نفسه، فلا يرى الشخص العطل.</p>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>نفدت الحصة</h3><p>أرجع المزود 429 أو بلغ رقمك اليومي. يستريح حتى تتجدد حصته.</p></div></li><li><span class="n mono">2</span><div><h3>متوقف أو بطيء</h3><p>خطأ 5xx أو انتهاء المهلة. يستريح قليلًا ثم يجربه Tokenfair من جديد.</p></div></li><li><span class="n mono">3</span><div><h3>رُفض المفتاح</h3><p>خطأ 401 أو 403. يستريح 10 دقائق وتبيّن لوحة التحكم السبب.</p></div></li></ol>
+<h2 id="others">مزودون آخرون</h2>
+<p>أي خدمة تتكلم بواجهة OpenAI تضاف في بضعة أسطر. Cerebras مثلًا يعطي الحسابات الجديدة رصيدًا تجريبيًا ينتهي بعد 30 يومًا، لذلك ليس في القائمة الافتراضية.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c76" data-i18n="copy">نسخ</button></div><pre id="c76" dir="ltr">[[providers]]
+name = &quot;my-provider&quot;
+base_url = &quot;https://api.example.com/v1&quot;   # any OpenAI-compatible address
+api_key = &quot;${MY_PROVIDER_KEY}&quot;
+model = &quot;model-name&quot;
+daily_requests = 500
+rpm = 20</pre></div>
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+<!--ftr--><footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about"><span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span><p class="muted" data-i18n="foot.tag">Free AI for every user of your app, fairly shared.</p><p class="muted small" data-i18n="foot.lic">MIT licensed, no tracking</p></div>
+    <div><p class="foot-h" data-i18n="foot.product">Product</p><ul><li><a href="/playground" data-i18n="nav.try">Playground</a></li><li><a href="/admin" data-i18n="nav.dash">Dashboard</a></li><li><a href="/status" data-i18n="nav.status">Status</a></li><li><a href="/changelog" data-i18n="nav.changelog">Changelog</a></li></ul></div><div><p class="foot-h" data-i18n="foot.guides">Guides</p><ul><li><a href="/docs" data-i18n="nav.docs">Docs</a></li><li><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a></li><li><a href="/keys" data-i18n="nav.keys">Free API keys</a></li><li><a href="/providers" data-i18n="nav.providers">Providers</a></li><li><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a></li></ul></div><div><p class="foot-h" data-i18n="foot.project">Project</p><ul><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/faq" data-i18n="nav.faq">FAQ</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></li></ul></div>
+  </div>
+</footer><!--/ftr-->
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run Ollama for free on your server · Tokenfair</title>
+<meta name="description" content="Models that run on your own machine, with no key and no daily limits.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="doc">
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<!--hdr--><header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="/" aria-label="Tokenfair"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg><span>Tokenfair</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/docs" class="hide-md" data-i18n="nav.docs">Docs</a><a href="/lovable" class="hide-md" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" class="hide-md" aria-current="page" data-i18n="nav.keys">Free API keys</a><a href="/playground" class="hide-md" data-i18n="nav.try">Playground</a><a href="https://github.com/FirasMzoughi/tokenfair" class="hide-md" rel="noopener">GitHub</a>
+      <div class="langsel"><button class="lang" type="button" data-lang-btn aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.6 3.9 2.6 6.25S9.8 12.35 8 14.25C6.2 12.35 5.4 10.35 5.4 8S6.2 3.65 8 1.75z"/></svg><span data-lang-name>English</span></button><div class="langlist" data-lang-list hidden></div></div>
+      <button class="menu-btn show-md" type="button" data-menu aria-expanded="false"><span class="sr-only" data-i18n="nav.menu">Menu</span><i></i><i></i></button>
+    </nav>
+  </div>
+  <div class="menu-sheet" data-menu-sheet hidden><div class="wrap"><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a><a href="/keys" data-i18n="nav.keys">Free API keys</a><a href="/playground" data-i18n="nav.try">Playground</a><a href="/providers" data-i18n="nav.providers">Providers</a><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a><a href="/faq" data-i18n="nav.faq">FAQ</a><a href="/status" data-i18n="nav.status">Status</a><a href="/admin" data-i18n="nav.dash">Dashboard</a><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></div></div>
+</header><!--/hdr-->
+<main id="main">
+  <section class="band">
+    <div class="wrap framed doc-hero">
+      <a class="crumb mono" href="/keys"><span aria-hidden="true">←</span> <span data-i18n="nav.keys">Free API keys</span></a>
+      <p class="label mono intro"><span>03.6</span><span data-i18n="nav.keys">Free API keys</span></p>
+      <h1 class="doc-h1 intro" data-i18n="d.keys-ollama.h">Run Ollama for free on your server</h1>
+      <p class="lead intro" data-i18n="d.keys-ollama.p">Models that run on your own machine, with no key and no daily limits.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap framed doc-wrap">
+      <aside class="toc" aria-label="On this page"><p class="mono toc-h" data-i18n="doc.onpage">On this page</p><ol data-toc></ol></aside>
+      <div class="doc-main">
+        
+        <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
+        <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
+<h2 id="free">What is free</h2>
+<dl class="doc-facts"><div><dt>Card needed</dt><dd>No</dd></div><div><dt>Free limit</dt><dd>None. The model runs on your own server.</dd></div><div><dt>You need</dt><dd>Enough memory: about 4 GB for a 3B model</dd></div><div><dt>Key</dt><dd>None</dd></div></dl>
+<p class="checked mono">Checked on 14 December 2026. Ollama is open source and runs offline.</p>
+<h2 id="steps">Get the key</h2>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Start Ollama</h3><p>It is already in <code>docker-compose.yml</code>, turned off. Start it:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c63" data-i18n="copy">Copy</button></div><pre id="c63" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>Download a model</h3><p>A small model answers in a few seconds on a 4-core Arm server:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c64" data-i18n="copy">Copy</button></div><pre id="c64" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>Turn it on</h3><p>In <code>tokenfair.toml</code>, change <code>enabled = false</code> to <code>true</code> under <code>ollama</code>. It is last in the default route, so it answers when every free provider is out.</p></div></li></ol>
+<h2 id="paste">Put it in Tokenfair</h2>
+<p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c67" data-i18n="copy">Copy</button></div><pre id="c67" dir="ltr"># Ollama needs no key</pre></div>
+<p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c68" data-i18n="copy">Copy</button></div><pre id="c68" dir="ltr">[[providers]]
+name = &quot;ollama&quot;
+base_url = &quot;http://ollama:11434/v1&quot;
+model = &quot;llama3.2&quot;
+enabled = true</pre></div>
+<p>Restart, then check that the provider shows as ready:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c69" data-i18n="copy">Copy</button></div><pre id="c69" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c70" data-i18n="copy">Copy</button></div><pre id="c70" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+
+</article>
+        <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
+<h2 id="free">ما المجاني فيه</h2>
+<dl class="doc-facts"><div><dt>بطاقة بنكية</dt><dd>لا</dd></div><div><dt>الحد المجاني</dt><dd>لا حد. النموذج يعمل على خادمك.</dd></div><div><dt>تحتاج</dt><dd>ذاكرة كافية: نحو 4 GB لنموذج بحجم 3B</dd></div><div><dt>المفتاح</dt><dd>لا يوجد</dd></div></dl>
+<p class="checked">تحققت منه في 14 ديسمبر 2026. Ollama مفتوح المصدر ويعمل دون إنترنت.</p>
+<h2 id="steps">احصل على المفتاح</h2>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>شغّل Ollama</h3><p>هو موجود في <code>docker-compose.yml</code> لكنه متوقف. شغّله:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c65" data-i18n="copy">نسخ</button></div><pre id="c65" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>نزّل نموذجًا</h3><p>النموذج الصغير يجيب في ثوانٍ على خادم Arm بأربع أنوية:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c66" data-i18n="copy">نسخ</button></div><pre id="c66" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>فعّله</h3><p>في <code>tokenfair.toml</code>، غيّر <code>enabled = false</code> إلى <code>true</code> تحت <code>ollama</code>. هو آخر المسار الافتراضي، فيجيب حين تنفد حصص كل المزودين المجانيين.</p></div></li></ol>
+<h2 id="paste">ضعه في Tokenfair</h2>
+<p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c71" data-i18n="copy">نسخ</button></div><pre id="c71" dir="ltr"># Ollama needs no key</pre></div>
+<p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c72" data-i18n="copy">نسخ</button></div><pre id="c72" dir="ltr">[[providers]]
+name = &quot;ollama&quot;
+base_url = &quot;http://ollama:11434/v1&quot;
+model = &quot;llama3.2&quot;
+enabled = true</pre></div>
+<p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c73" data-i18n="copy">نسخ</button></div><pre id="c73" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c74" data-i18n="copy">نسخ</button></div><pre id="c74" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+<!--ftr--><footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about"><span class="foot-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="16" cy="16" r="15"/><path class="m2" d="M16 16V3.2A12.8 12.8 0 0 1 28.8 16Z"/><circle class="m3" cx="16" cy="16" r="3.2"/></svg>Tokenfair <span id="version"></span></span><p class="muted" data-i18n="foot.tag">Free AI for every user of your app, fairly shared.</p><p class="muted small" data-i18n="foot.lic">MIT licensed, no tracking</p></div>
+    <div><p class="foot-h" data-i18n="foot.product">Product</p><ul><li><a href="/playground" data-i18n="nav.try">Playground</a></li><li><a href="/admin" data-i18n="nav.dash">Dashboard</a></li><li><a href="/status" data-i18n="nav.status">Status</a></li><li><a href="/changelog" data-i18n="nav.changelog">Changelog</a></li></ul></div><div><p class="foot-h" data-i18n="foot.guides">Guides</p><ul><li><a href="/docs" data-i18n="nav.docs">Docs</a></li><li><a href="/lovable" data-i18n="nav.lovable">Lovable & Bolt</a></li><li><a href="/keys" data-i18n="nav.keys">Free API keys</a></li><li><a href="/providers" data-i18n="nav.providers">Providers</a></li><li><a href="/self-host" data-i18n="nav.selfhost">Self-hosting</a></li></ul></div><div><p class="foot-h" data-i18n="foot.project">Project</p><ul><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/faq" data-i18n="nav.faq">FAQ</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="https://github.com/FirasMzoughi/tokenfair" rel="noopener">GitHub</a></li></ul></div>
+  </div>
+</footer><!--/ftr-->
+</body>
+</html>

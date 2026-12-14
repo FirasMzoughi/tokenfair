@@ -5,52 +5,12 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const ORIGIN = location.origin;
 
-  const AR = {
-    "skip": "انتقل إلى المحتوى", "nav.how": "كيف يعمل", "nav.try": "التجربة", "nav.dash": "لوحة التحكم", "nav.status": "الحالة",
-    "copy": "نسخ", "copied": "تم النسخ",
-    "hero.status": "جارٍ فحص البوابة…", "hero.live": "البوابة تعمل", "hero.ready": "مزودين جاهزين", "hero.none": "لا يوجد مزود جاهز الآن", "hero.down": "تعذّر الوصول إلى البوابة",
-    "hero.t1": "ذكاء اصطناعي مجاني لكل مستخدم،", "hero.t2": "بحصة عادلة.",
-    "hero.lead": "يجمع Tokenfair واجهات الذكاء الاصطناعي المجانية خلف عنوان واحد متوافق مع OpenAI، وينتقل إلى مزود آخر حين تنفد حصة، ويعطي كل شخص يستعمل تطبيقك حصته اليومية الخاصة.",
-    "hero.cta1": "أضفه إلى تطبيقك", "hero.cta2": "جرّبه مباشرة",
-    "fact.bin": "برنامج واحد", "fact.ram": "من الذاكرة", "fact.track": "تتبع", "fact.lic": "مفتوح المصدر",
-    "pool.title": "مخزون اليوم", "pool.live": "مباشر", "pool.core": "حصة عادلة · تبديل تلقائي",
-    "pool.msg.tag": "يرى عمر", "pool.msg": "استعملت حصتك اليومية من الذكاء الاصطناعي. تتجدد بعد 3 ساعات و12 دقيقة.",
-    "strip": "يعمل مع", "st.in": "مزودون مجانيون", "st.out": "مستخدموك", "st.core": "مخزون واحد مشترك", "st.full": "ممتلئة", "st.renew": " · تتجدد بعد 3 س 12 د", "st.cap": "مزودو الذكاء الاصطناعي المجانيون يغذّون مخزونًا واحدًا مشتركًا. كل مستخدم يأخذ منه حصة يومية عادلة، ومن استعمل حصته ينتظر تجددها.", "end.k": "ابدأ",
-    "how.k": "جاهز في دقائق", "how.h": "يعمل في ثلاث خطوات", "how.sub": "كل شيء يبقى على خادمك، بمفاتيح المزودين الخاصة بك.",
-    "s1.h": "شغّل البوابة", "s1.p": "شغّل سكربت التثبيت على أي خادم Linux صغير. يشغّل Tokenfair وHTTPS عبر Docker.",
-    "s2.h": "أضف المفاتيح المجانية", "s2.p": "الصق مفاتيح المزودين المجانية التي عندك في ملف ‎.env. كل مزود اختياري.",
-    "s3.h": "الصق سطرًا واحدًا", "s3.p": "أضف وسم السكربت إلى تطبيقك، أو أعطِ الأمر الجاهز لـ Lovable أو Bolt.",
-    "tab.prompt": "أمر Lovable", "start.sub": "العنوان في هذه الأمثلة هو هذا الخادم، معبأ لك.",
-    "feat.k": "لماذا Tokenfair", "feat.h": "مصمم لمن يستعمل تطبيقك",
-    "feat.sub": "البوابات الأخرى تخدم مطورًا واحدًا. Tokenfair يخدم مستخدميك، فلا يستهلك شخص واحد حصة الجميع المجانية.",
-    "f1.h": "حصة عادلة لكل شخص", "f1.p": "حد يومي للطلبات والكلمات لكل مستخدم مسجّل، يُتحقق منه بتسجيل دخول Supabase في تطبيقك نفسه. والزوار يأخذون حصة أصغر، وللتطبيق كله سقف أيضًا.",
-    "f4.h": "كلام واضح بدل الخطأ 429", "f4.p": "حين تنفد الحصة، يقرأ الشخص رسالة قصيرة بلغته مع وقت تجددها.",
-    "f2.h": "مصادر مجانية مجمّعة", "f2.p": "إذا نفدت حصة مزود أو تعطل، أجاب التالي. ولا يرى أحد خطأ.",
-    "f3.h": "مفتاح متصفح يبقى آمنًا", "f3.p": "التطبيقات بلا خادم تستدعي الذكاء الاصطناعي من الصفحة. والمفتاح لا يعمل إلا على نطاقاتك.",
-    "f6.h": "صغير وسريع", "f6.p": "برنامج Rust واحد وملف JSON. بلا قاعدة بيانات وبلا تتبع.",
-    "f5.h": "العربية أولًا", "f5.p": "الطلبات المكتوبة بالعربية تذهب إلى النماذج التي تختارها للعربية، وكل الرسائل والصفحات بالعربية أيضًا.",
-    "f7.h": "تنبيه قبل أن تنفد الحصة", "f7.p": "يراسلك Tokenfair على تيليغرام حين يقترب مزود من حده اليومي، قبل أن يلاحظ مستخدموك.",
-    "viz.visitor": "زائر", "viz.ask": "لخّص ملاحظاتي", "viz.alert": "استعمل groq ‏82% من حصة اليوم. بهذه الوتيرة تنفد نحو الساعة 18:40.",
-    "end.h": "امنح مستخدميك ذكاءً اصطناعيًا مجانيًا اليوم.", "end.p": "أمر واحد على خادمك. مفاتيحك، قواعدك، مستخدموك.", "end.gh": "اقرأ الكود",
-    "foot.lic": "برخصة MIT، بلا تتبع",
-    "pg.settings": "الإعدادات", "pg.nokey.short": "لا يوجد مفتاح", "pg.haskey": "المفتاح جاهز",
-    "pg.key": "مفتاح Tokenfair", "pg.model": "النموذج",
-    "pg.keyhint": "المفتاح يبقى في هذا التبويب فقط. مفتاح المتصفح يعمل هنا إذا كان هذا العنوان ضمن مواقعه المسموحة.",
-    "pg.share": "حصتك اليوم", "pg.sharehint": "الطلبات المتبقية لك اليوم. تتجدد كل يوم عند منتصف الليل بتوقيت UTC.",
-    "pg.live": "المزودون", "pg.ready": "جاهز", "pg.rest": "استراحة", "pg.off": "متوقف",
-    "pg.empty.h": "اسأل أي شيء", "pg.empty.p": "رسالتك تمر عبر هذه البوابة إلى أول مزود مجاني بقيت له حصة.",
-    "pg.c1": "ما هي بوابة API؟", "pg.c1s": "في جملتين", "pg.c2s": "يجرب مسار العربية", "pg.c3": "قصيدة قصيرة عن الكلمات", "pg.c3s": "شاهد الرد يتدفق",
-    "pg.c4": "اقترح اسمًا لتطبيقي", "pg.c4s": "ثلاث أفكار قصيرة",
-    "pg.msg": "الرسالة", "pg.ph": "اكتب رسالة…", "pg.nokey": "الصق مفتاح Tokenfair أولًا من الإعدادات.",
-    "pg.via": "عبر", "pg.left": "المتبقي", "pg.neterr": "تعذّر الوصول إلى البوابة.",
-    "ad.login.h": "لوحة التحكم", "ad.login.p": "أدخل مفتاح الإدارة من ملف tokenfair.toml. يبقى في هذا التبويب فقط.",
-    "ad.key": "مفتاح الإدارة", "ad.open": "افتح اللوحة", "ad.k": "نظرة على البوابة", "ad.today": "اليوم", "ad.lock": "قفل",
-    "ad.pool": "من المخزون", "ad.req": "طلبات اليوم", "ad.tok": "كلمات اليوم", "ad.users": "أشخاص اليوم", "ad.reset": "تتجدد الحصص بعد",
-    "ad.prov": "المزودون", "ad.top": "أكثر المستخدمين اليوم", "ad.th.user": "المستخدم", "ad.th.key": "المفتاح",
-    "ad.th.req": "الطلبات", "ad.th.tok": "الكلمات", "ad.home": "الرئيسية",
-    "ad.ok": "جاهز", "ad.cool": "استراحة", "ad.off": "متوقف", "ad.full": "نفدت الحصة", "ad.nolimit": "بلا حد",
-    "ad.none": "لا أحد بعد اليوم.", "ad.tk": "كلمة", "ad.all": "عرض الكل", "ad.less": "عرض أقل", "ad.upd": "حُدّث", "ad.bad": "مفتاح الإدارة غير صحيح.", "ad.offapi": "لوحة الإدارة متوقفة. أضف server.admin_key في الإعدادات.",
-  };
+  // Languages: English is built into the pages; the others load from /assets/i18n/{code}.json when chosen.
+  const LANGS = [["en", "English"], ["ar", "العربية"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"],
+    ["hi", "हिन्दी"], ["tr", "Türkçe"], ["de", "Deutsch"], ["pt", "Português"], ["ru", "Русский"], ["zh", "简体中文"],
+    ["ja", "日本語"], ["ko", "한국어"], ["id", "Bahasa Indonesia"], ["vi", "Tiếng Việt"], ["pl", "Polski"],
+    ["nl", "Nederlands"], ["uk", "Українська"], ["fa", "فارسی"], ["ur", "اردو"]];
+  const RTL = new Set(["ar", "fa", "ur"]);
   const EN = {
     "copied": "Copied", "hero.live": "Gateway is running", "hero.ready": "providers ready", "hero.none": "No provider is ready right now", "hero.down": "Cannot reach the gateway",
     "pg.haskey": "Key ready", "pg.nokey.short": "No key yet", "pg.ready": "ready", "pg.rest": "resting", "pg.off": "off",
@@ -58,39 +18,116 @@
     "ad.ok": "Ready", "ad.cool": "Resting", "ad.off": "Off", "ad.full": "Quota used", "ad.nolimit": "no limit", "ad.none": "Nobody yet today.", "ad.tk": "tokens", "ad.all": "Show all", "ad.less": "Show fewer", "ad.upd": "Updated",
     "ad.th.user": "User", "ad.th.key": "Key", "ad.th.req": "Requests", "ad.th.tok": "Tokens",
     "ad.bad": "Wrong admin key.", "ad.offapi": "The admin API is off. Set server.admin_key in the config.",
+    "dur.h": "h", "dur.m": "m",
+    "stp.up": "All systems running", "stp.some": "Running, some providers resting", "stp.none": "No provider is ready",
+    "stp.down": "Cannot reach this server", "stp.ok": "Ready", "stp.rest": "Resting", "stp.off": "Off", "stp.uptime": "Up for", "stp.ver": "Version",
   };
-
-  let lang = localStorage.getItem("tf.lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
-  const t = (k) => (lang === "ar" ? AR[k] || EN[k] || k : EN[k] || k);
+  const known = (c) => (c && LANGS.some((l) => l[0] === c) ? c : null);
+  let lang = known(new URLSearchParams(location.search).get("lang")) || known(localStorage.getItem("tf.lang")) || "en";
+  let DICT = {};
+  const t = (k) => DICT[k] || EN[k] || k;
+  const loaded = { en: {} };
+  async function fetchLang(code) {
+    if (loaded[code]) return loaded[code];
+    try { const r = await fetch(`/assets/i18n/${code}.json`); if (r.ok) return (loaded[code] = await r.json()); } catch { /* offline */ }
+    return null;
+  }
+  async function setLang(code, save) {
+    const d = await fetchLang(code);
+    if (!d) { code = "en"; }
+    lang = code; DICT = d || {};
+    if (save) localStorage.setItem("tf.lang", code);
+    applyLang();
+  }
 
   function applyLang() {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    const root = document.documentElement;
+    root.lang = lang === "zh" ? "zh-Hans" : lang;
+    root.dir = RTL.has(lang) ? "rtl" : "ltr";
     $$("[data-i18n]").forEach((el) => {
-      if (!el.dataset.en) el.dataset.en = el.textContent;
-      const k = el.dataset.i18n;
-      el.textContent = lang === "ar" && AR[k] ? AR[k] : el.dataset.en;
+      if (el.dataset.en == null) el.dataset.en = el.textContent;
+      el.textContent = DICT[el.dataset.i18n] || el.dataset.en;
     });
     $$("[data-i18n-ph]").forEach((el) => {
-      if (!el.dataset.enPh) el.dataset.enPh = el.placeholder;
-      const k = el.dataset.i18nPh;
-      el.placeholder = lang === "ar" && AR[k] ? AR[k] : el.dataset.enPh;
+      if (el.dataset.enPh == null) el.dataset.enPh = el.placeholder;
+      el.placeholder = DICT[el.dataset.i18nPh] || el.dataset.enPh;
     });
-    $$("[data-lang-toggle]").forEach((b) => (b.textContent = lang === "ar" ? "English" : "العربية"));
+    const name = (LANGS.find((l) => l[0] === lang) || LANGS[0])[1];
+    $$("[data-lang-name]").forEach((n) => (n.textContent = name));
+    $$("[data-lang-list] button").forEach((b) => b.setAttribute("aria-current", String(b.lang === lang || (b.lang === "zh-Hans" && lang === "zh"))));
+    docLang();
     document.dispatchEvent(new Event("tf:lang"));
   }
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-lang-toggle]");
-    if (!b) return;
-    lang = lang === "ar" ? "en" : "ar";
-    localStorage.setItem("tf.lang", lang);
-    applyLang();
-  });
 
-  const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString(lang === "ar" ? "ar" : "en"));
+  // Guide pages: articles exist in English and Arabic; other languages read the English one with a short note.
+  function docLang() {
+    const arts = $$("[data-doc-lang]");
+    if (!arts.length) return;
+    const show = lang === "ar" ? "ar" : "en";
+    arts.forEach((a) => (a.hidden = a.dataset.docLang !== show));
+    $$("[data-doc-note]").forEach((n) => (n.hidden = lang === "en" || lang === "ar"));
+    const toc = $("[data-toc]"), art = arts.find((a) => !a.hidden);
+    if (toc && art) {
+      toc.replaceChildren(...$$("h2[id]", art).map((h) => {
+        const li = el("li"), a = el("a", null, h.textContent); a.href = "#" + h.id; li.append(a); return li;
+      }));
+      toc.closest(".toc").hidden = toc.children.length < 2;
+    }
+  }
+  function docOrigin() {
+    $$("[data-origin]").forEach((n) => (n.textContent = ORIGIN));
+    $$(".doc pre code, .doc pre").forEach((n) => {
+      if (n.children.length || !n.textContent.includes("https://ai.example.com")) return;
+      n.textContent = n.textContent.replaceAll("https://ai.example.com", ORIGIN);
+    });
+  }
+
+  // The language menu and the phone menu in the top bar.
+  function chrome() {
+    $$("[data-lang-list]").forEach((list) => {
+      list.setAttribute("role", "menu");
+      list.replaceChildren(...LANGS.map(([c, n]) => {
+        const b = el("button", null, n); b.type = "button"; b.lang = c === "zh" ? "zh-Hans" : c; b.dir = RTL.has(c) ? "rtl" : "ltr";
+        b.dataset.code = c; b.setAttribute("role", "menuitem"); return b;
+      }));
+    });
+    const closeLang = () => $$("[data-lang-list]").forEach((l) => { l.hidden = true; l.previousElementSibling?.setAttribute("aria-expanded", "false"); });
+    const closeMenu = () => $$("[data-menu-sheet]").forEach((s) => { s.hidden = true; document.body.classList.remove("menu-open"); $$("[data-menu]").forEach((b) => b.setAttribute("aria-expanded", "false")); });
+    document.addEventListener("click", (e) => {
+      const lb = e.target.closest("[data-lang-btn]");
+      if (lb) {
+        const list = lb.nextElementSibling, open = list.hidden;
+        closeLang(); closeMenu();
+        if (open) { list.hidden = false; lb.setAttribute("aria-expanded", "true"); list.querySelector('[aria-current="true"]')?.focus(); }
+        return;
+      }
+      const pick = e.target.closest("[data-lang-list] button");
+      if (pick) { closeLang(); setLang(pick.dataset.code, true); return; }
+      const mb = e.target.closest("[data-menu]");
+      if (mb) {
+        const sheet = mb.closest(".bar").querySelector("[data-menu-sheet]"), open = sheet.hidden;
+        closeLang(); closeMenu();
+        if (open) { sheet.hidden = false; mb.setAttribute("aria-expanded", "true"); document.body.classList.add("menu-open"); }
+        return;
+      }
+      if (!e.target.closest("[data-lang-list], [data-menu-sheet]")) { closeLang(); closeMenu(); }
+      else if (e.target.closest("[data-menu-sheet] a")) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeLang(); closeMenu(); return; }
+      const list = e.target.closest && e.target.closest("[data-lang-list]");
+      if (list && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        e.preventDefault();
+        const bs = [...list.querySelectorAll("button")], i = bs.indexOf(e.target);
+        bs[(i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length].focus();
+      }
+    });
+  }
+
+  const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString(lang));
   const dur = (s) => {
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    return lang === "ar" ? `${h} س ${m} د` : `${h}h ${m}m`;
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sp = lang === "en" ? "" : " ";
+    return `${h}${sp}${t("dur.h")} ${m}${sp}${t("dur.m")}`;
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -312,10 +349,10 @@ const res = await ai.chat.completions.create(
         out.classList.remove("typing");
         history.push({ role: "assistant", content: answer });
         if (via) {
-          const m = el("span", "meta"); m.dir = lang === "ar" ? "rtl" : "ltr";
+          const m = el("span", "meta"); m.dir = RTL.has(lang) ? "rtl" : "ltr";
           const name = document.createElement("bdi"); name.textContent = via;
           m.append(el("span", "dot ok"), document.createTextNode(t("pg.via") + " "), name);
-          if (left != null) m.append(document.createTextNode(" · " + (lang === "ar" ? `${t("pg.left")} ${fmt(left)}` : `${fmt(left)} ${t("pg.left")}`)));
+          if (left != null) m.append(document.createTextNode(" · " + `${fmt(left)} ${t("pg.left")}`));
           out.append(m);
         }
       } catch {
@@ -356,7 +393,7 @@ const res = await ai.chat.completions.create(
       $("#s-req").textContent = fmt(reqs); $("#s-tok").textContent = fmt(toks);
       $("#s-users").textContent = fmt(data.users_today); $("#s-reset").textContent = dur(data.resets_in_seconds);
       setVersion(data.version);
-      $("#updated").textContent = `${t("ad.upd")} ${new Date().toLocaleTimeString(lang === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+      $("#updated").textContent = `${t("ad.upd")} ${new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
       $("#providers").replaceChildren(...data.providers.map((p) => {
         const full = (p.daily_requests && p.requests >= p.daily_requests) || (p.daily_tokens && p.tokens >= p.daily_tokens);
         const [cls, word] = !p.enabled ? ["bad", t("ad.off")] : full ? ["bad", t("ad.full")] : p.cooldown_seconds > 0 ? ["warn", `${t("ad.cool")} ${p.cooldown_seconds}s`] : ["ok", t("ad.ok")];
@@ -406,10 +443,42 @@ const res = await ai.chat.completions.create(
     status().then((s) => s && setVersion(s.version));
   }
 
-  applyLang();
+  // ---------- Status page ----------
+  function statusPage() {
+    const head = $("[data-st-head]"), dot = $("[data-st-dot]"), meta = $("[data-st-meta]"), list = $("[data-st-list]");
+    if (!head) return;
+    head.removeAttribute("data-i18n");
+    let last;
+    const up = (s) => { const d = Math.floor(s / 86400); return (d ? d + "d " : "") + dur(s % 86400 || 60); };
+    const paint = () => {
+      if (last === undefined) return;
+      if (!last) { dot.className = "st-dot bad"; head.textContent = t("stp.down"); meta.textContent = ""; list.replaceChildren(); return; }
+      const on = last.providers.filter((p) => p.enabled), ready = on.filter((p) => p.available).length;
+      const state = !ready ? ["bad", "stp.none"] : ready < on.length ? ["warn", "stp.some"] : ["ok", "stp.up"];
+      dot.className = "st-dot " + state[0]; head.textContent = t(state[1]);
+      meta.textContent = `${t("stp.ver")} ${last.version} · ${t("stp.uptime")} ${up(last.uptime_seconds || 0)}`;
+      list.replaceChildren(...last.providers.map((p, i) => {
+        const st = !p.enabled ? ["off", "stp.off"] : p.available ? ["ok", "stp.ok"] : ["warn", "stp.rest"];
+        const li = el("li", "st-row"); li.style.setProperty("--d", i * 60 + "ms");
+        li.append(el("span", "st-ind " + st[0]), el("span", "st-name mono", p.name), el("span", "st-state " + st[0], t(st[1])));
+        return li;
+      }));
+      setVersion(last.version);
+    };
+    const tick = async () => { last = await status(); paint(); };
+    document.addEventListener("tf:lang", paint);
+    tick(); setInterval(tick, 15000);
+  }
+
   const page = document.body.dataset.page;
+  chrome();
+  docOrigin();
   motion();
-  if (page === "home") home();
-  if (page === "playground") playground();
-  if (page === "admin") admin();
+  (lang === "en" ? Promise.resolve(applyLang()) : setLang(lang, false)).then(() => {
+    if (page === "home") home();
+    if (page === "playground") playground();
+    if (page === "admin") admin();
+    if (page === "status") statusPage();
+    if (page !== "home" && page !== "admin") status().then((s) => s && setVersion(s.version));
+  });
 })();

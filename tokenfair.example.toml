@@ -1,0 +1,110 @@
+# Tokenfair configuration. Copy to tokenfair.toml and adjust.
+# ${NAME} is replaced by the environment variable NAME (see .env.example).
+# A provider whose API key is empty is skipped, so you can leave keys blank.
+
+[server]
+listen = "0.0.0.0:8080"
+admin_key = "${TOKENFAIR_ADMIN_KEY}"   # opens /admin; leave empty to turn the admin page off
+trust_proxy = true                     # true when running behind Caddy or another proxy
+state_file = "/data/usage.json"        # counters survive restarts
+request_timeout_secs = 60
+default_lang = "en"                    # en | ar | fr, used when the user's language is unknown
+
+[auth]
+# Supabase login (optional). With it, every signed-in user gets their own daily share.
+supabase_url = "${SUPABASE_URL}"       # e.g. https://abcd.supabase.co (ES256/RS256 keys are fetched from it)
+jwt_secret = "${SUPABASE_JWT_SECRET}"  # only for projects that still sign with the legacy HS256 secret
+
+[alerts]
+# Telegram message when a provider is about to run out for the day (optional).
+telegram_bot_token = "${TELEGRAM_BOT_TOKEN}"
+telegram_chat_id = "${TELEGRAM_CHAT_ID}"
+threshold_percent = 80
+
+# ---------------------------------------------------------------------------
+# Providers: any OpenAI-compatible API. Tokenfair tries them in route order
+# and moves to the next one when a provider is out of quota or down.
+# Set daily_requests / daily_tokens / rpm to the free limits of YOUR account
+# (they change, so check each provider's page). Tokenfair stops before them.
+# ---------------------------------------------------------------------------
+
+[[providers]]
+name = "groq"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "llama-3.3-70b-versatile"
+daily_requests = 1000
+rpm = 30
+
+[[providers]]
+name = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+api_key = "${GEMINI_API_KEY}"
+model = "gemini-2.5-flash"
+daily_requests = 250
+rpm = 10
+
+[[providers]]
+name = "cloudflare"
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
+api_key = "${CLOUDFLARE_API_TOKEN}"
+model = "@cf/meta/llama-3.1-8b-instruct"
+daily_requests = 1000
+
+[[providers]]
+name = "openrouter"
+base_url = "https://openrouter.ai/api/v1"
+api_key = "${OPENROUTER_API_KEY}"
+model = "meta-llama/llama-3.3-70b-instruct:free"
+daily_requests = 50
+rpm = 20
+headers = { "X-Title" = "Tokenfair" }
+
+# Local model through Ollama (docker compose --profile ollama up -d).
+[[providers]]
+name = "ollama"
+base_url = "http://ollama:11434/v1"
+model = "llama3.2"
+enabled = false
+
+# ---------------------------------------------------------------------------
+# Routes: which providers to try, in order. "default" is used for model
+# "auto"; prompts written mostly in Arabic use "arabic" when it exists.
+# A client can also ask for a route or a provider by name as the model.
+# ---------------------------------------------------------------------------
+[routes]
+default = ["groq", "gemini", "cloudflare", "openrouter", "ollama"]
+arabic = ["gemini", "groq", "openrouter", "cloudflare"]
+fast = ["groq", "cloudflare"]
+
+# ---------------------------------------------------------------------------
+# Keys: what your apps use to call Tokenfair. Make one with: tokenfair keygen
+# ---------------------------------------------------------------------------
+
+# Server key: for your backend. Send the user id in the X-Tokenfair-User header.
+[[keys]]
+name = "backend"
+key = "${TOKENFAIR_SERVER_KEY}"
+kind = "server"
+user_daily_requests = 50
+user_daily_tokens = 50000
+user_rpm = 10
+app_daily_requests = 5000
+max_output_tokens = 1024
+
+# Browser key: safe to put in a web page (Lovable, Bolt, plain HTML).
+# It only works from the sites listed here. Add your own domain.
+[[keys]]
+name = "web"
+key = "${TOKENFAIR_BROWSER_KEY}"
+kind = "browser"
+allowed_origins = ["https://*.lovable.app", "http://localhost:*"]
+require_login = false          # true: only signed-in Supabase users may call it
+user_daily_requests = 30       # each signed-in user
+user_daily_tokens = 30000
+anon_daily_requests = 5        # each visitor who is not signed in (by IP)
+anon_daily_tokens = 5000
+app_daily_requests = 3000      # the whole app
+user_rpm = 6
+max_output_tokens = 800
+quota_reply = "message"        # "message": the limit notice arrives as a normal chat reply

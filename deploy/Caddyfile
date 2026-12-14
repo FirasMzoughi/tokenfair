@@ -1,0 +1,8 @@
+# Caddy gets and renews the HTTPS certificate by itself.
+# Set TOKENFAIR_DOMAIN in .env (for example ai.example.com) and point its DNS to this server.
+{$TOKENFAIR_DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy tokenfair:8080 {
+		flush_interval -1
+	}
+}

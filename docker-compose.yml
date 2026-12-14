@@ -1,0 +1,43 @@
+# Tokenfair + Caddy (automatic HTTPS).
+# 1. cp .env.example .env and fill it in (or run ./install.sh)
+# 2. cp tokenfair.example.toml tokenfair.toml
+# 3. docker compose up -d
+services:
+  tokenfair:
+    build: .
+    image: tokenfair:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./tokenfair.toml:/etc/tokenfair/tokenfair.toml:ro
+      - tokenfair-data:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [tokenfair]
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  # Optional: a local model with Ollama. Start with: docker compose --profile ollama up -d
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    profiles: ["ollama"]
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  tokenfair-data:
+  caddy-data:
+  caddy-config:
+  ollama-data:

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playground · Tokenfair</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body data-page="playground">
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 11h14M16 11v12M11 17h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Tokenfair</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/playground" aria-current="page" class="hide-sm" data-i18n="nav.try">Playground</a>
+      <a href="/admin" class="hide-sm" data-i18n="nav.dash">Dashboard</a>
+      <button class="lang" type="button" data-lang-toggle>العربية</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card chat">
+    <div class="chat-head">
+      <label class="field"><span data-i18n="pg.key">Tokenfair key</span>
+        <input class="input mono" id="key" type="password" autocomplete="off" spellcheck="false" placeholder="tf_pk_… / tf_sk_…">
+      </label>
+      <label class="field"><span data-i18n="pg.model">Model</span>
+        <select class="input" id="model"><option value="auto">auto</option></select>
+      </label>
+      <div class="row small muted" id="quota" aria-live="polite"></div>
+    </div>
+    <div class="log" id="log" aria-live="polite">
+      <div class="empty" id="empty">
+        <strong data-i18n="pg.empty.h">Ask anything</strong>
+        <p data-i18n="pg.empty.p">Your messages go through this gateway to the first free provider that has quota left.</p>
+        <div class="chips">
+          <button class="chip" type="button" data-ask="Explain what an API gateway is in two sentences." data-i18n="pg.c1">What is an API gateway?</button>
+          <button class="chip" type="button" data-ask="اكتب لي فكرة تطبيق صغير يستعمل الذكاء الاصطناعي." data-i18n="pg.c2">فكرة تطبيق بالعربية</button>
+          <button class="chip" type="button" data-ask="Write a haiku about free tokens." data-i18n="pg.c3">A haiku about tokens</button>
+        </div>
+      </div>
+    </div>
+    <form class="composer" id="form">
+      <label class="sr-only" for="prompt" data-i18n="pg.msg">Message</label>
+      <textarea class="input" id="prompt" rows="1" placeholder="Write a message…" data-i18n-ph="pg.ph"></textarea>
+      <button class="btn btn-primary" id="send" type="submit" data-i18n="pg.send">Send</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

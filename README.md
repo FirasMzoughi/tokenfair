@@ -1,0 +1,123 @@
+<p align="center"><img src="static/favicon.svg" width="64" alt=""></p>
+
+<h1 align="center">Tokenfair</h1>
+
+<p align="center"><b>A tiny self-hosted AI gateway that pools free model APIs and gives every user of your app a fair daily share.</b><br>
+One Rust binary (about 5 MB). OpenAI-compatible. No telemetry.</p>
+
+<p align="center"><a href="README.ar.md">العربية</a></p>
+
+---
+
+## Why
+
+Free AI tiers (Groq, Gemini, Cloudflare Workers AI, OpenRouter, a local Ollama) are generous together but small one by one,
+and one heavy user can use up the whole day for everybody. Tokenfair sits in front of them and:
+
+- **Pools free providers.** When one is out of quota, slow or down, the request moves to the next one, with no error for the user.
+- **Shares fairly.** Each signed-in user (Supabase), each anonymous visitor and the whole app get their own daily limits.
+- **Speaks the user's language.** Limit messages come in English, Arabic or French, with the time left until reset.
+  Prompts written in Arabic go to your `arabic` route, so you can send them to the models that handle Arabic best.
+- **Works from the browser.** A browser key only works on the sites you list, so it is safe to put in a Lovable or Bolt app.
+- **Warns you first.** A Telegram message when a provider is close to its daily limit.
+- **Stays small.** One binary, a few MB of RAM, a JSON file for counters. No database, no telemetry.
+
+## Quick start (Docker + HTTPS)
+
+```sh
+git clone https://github.com/FirasMzoughi/tokenfair && cd tokenfair
+./install.sh            # makes .env with fresh keys, then runs docker compose
+```
+
+Then put at least one free provider key in `.env` (for example `GROQ_API_KEY`) and run `docker compose up -d`.
+Set `TOKENFAIR_DOMAIN` in `.env` and point the domain's DNS at the server; Caddy gets the HTTPS certificate by itself.
+
+## Run without Docker
+
+```sh
+cargo build --release
+cp tokenfair.example.toml tokenfair.toml   # edit it
+export GROQ_API_KEY=... TOKENFAIR_SERVER_KEY=$(./target/release/tokenfair keygen server) \
+       TOKENFAIR_BROWSER_KEY=$(./target/release/tokenfair keygen browser)
+./target/release/tokenfair check            # validates the config
+./target/release/tokenfair                  # listens on :8080
+```
+
+## Use it
+
+**In a web page (Lovable, Bolt, plain HTML):**
+
+```html
+<script src="https://ai.example.com/sdk.js" data-key="tf_pk_..."></script>
+<script>
+  const reply = await tokenfair.chat("Hello!");
+  // streaming: await tokenfair.chat(messages, { onToken: (t) => show(t) })
+</script>
+```
+
+If the user is signed in with Supabase, the SDK sends their session, so each user gets their own share.
+A ready prompt for Lovable and Bolt is in [docs/lovable-prompt.md](docs/lovable-prompt.md).
+
+**From your server (any OpenAI SDK):**
+
+```js
+const ai = new OpenAI({ baseURL: "https://ai.example.com/v1", apiKey: process.env.TOKENFAIR_KEY });
+await ai.chat.completions.create(
+  { model: "auto", messages: [{ role: "user", content: "Hello!" }] },
+  { headers: { "X-Tokenfair-User": user.id } }
+);
+```
+
+`model` can be `auto` (the default route), a route name (`arabic`, `fast`) or a provider name.
+
+## When a limit is reached
+
+The error is OpenAI-shaped, so existing clients handle it, and its message is ready to show:
+
+```json
+{"error":{"code":"user_daily_limit","lang":"ar","message":"انتهت حصتك اليومية من الذكاء الاصطناعي. تتجدد بعد 13 ساعة و14 دقيقة.","retry_after_seconds":47611,"resets_at":"2026-12-15T00:00:00Z"}}
+```
+
+With `quota_reply = "message"` on a key, the notice arrives as a normal chat reply instead, so even a builder-made app shows it nicely.
+Every answer carries `x-tokenfair-provider`, `x-tokenfair-requests-remaining` and `x-tokenfair-tokens-remaining`.
+
+## Pages
+
+| Path | What it is |
+|---|---|
+| `/` | Landing page with live provider status and copy-ready snippets |
+| `/playground` | Chat with your gateway using a key |
+| `/admin` | Usage per provider and top users (needs `admin_key`) |
+| `/api/status` | Public status (no secrets) |
+| `/v1/chat/completions`, `/v1/models` | The OpenAI-compatible API |
+| `/healthz` | Health check |
+
+All pages are built into the binary, work on phone, tablet and desktop, in English and Arabic (right to left), light and dark.
+
+## Configuration
+
+Everything is in one TOML file; see [tokenfair.example.toml](tokenfair.example.toml). `${NAME}` reads an environment variable,
+and a provider whose key is empty is skipped. Counters reset every day at midnight UTC and are saved to `state_file`.
+
+| Command | |
+|---|---|
+| `tokenfair [CONFIG]` | Start (default `$TOKENFAIR_CONFIG` or `tokenfair.toml`) |
+| `tokenfair check [CONFIG]` | Validate the config |
+| `tokenfair keygen server\|browser` | Make a new key |
+
+## Security notes
+
+- Provider API keys stay on the server; clients only ever see Tokenfair keys.
+- Browser keys are checked against `allowed_origins`. Keys are compared in constant time.
+- Supabase sessions are verified with your project's public keys (ES256/RS256) or the legacy HS256 secret.
+- Prompts and answers are never logged or stored.
+
+## Development
+
+```sh
+cargo test      # unit and end-to-end tests against a fake provider
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The Tokenfair name and logo are not covered by the license.

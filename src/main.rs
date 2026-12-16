@@ -47,6 +47,18 @@ async fn main() {
                 Ok(c) => {
                     let on = c.providers.iter().filter(|p| p.enabled).count();
                     println!("config OK: {} provider(s) enabled, {} key(s), {} route(s)", on, c.keys.len(), c.routes.len());
+                    let extras: Vec<&str> = [
+                        (c.cache.enabled, "answer cache"),
+                        (c.style.system_prompt.is_some(), "style prompt"),
+                        (c.moderation.enabled, "content filter"),
+                        (c.byok.enabled, "own provider keys"),
+                    ]
+                    .into_iter()
+                    .filter_map(|(on, name)| on.then_some(name))
+                    .collect();
+                    if !extras.is_empty() {
+                        println!("extras on: {}", extras.join(", "));
+                    }
                 }
                 Err(e) => {
                     eprintln!("{e}");

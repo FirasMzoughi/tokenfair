@@ -92,7 +92,7 @@
 "pg.msg": "Mensagem",
 "pg.ph": "Escreva uma mensagem…",
 "ad.login.h": "Painel",
-"ad.login.p": "Digite a chave de admin do seu tokenfair.toml. Ela fica só nesta aba do navegador.",
+"ad.login.p": "Digite a chave de admin: a linha TOKENFAIR_ADMIN_KEY no arquivo .env do seu servidor. Ela fica só nesta aba do navegador.",
 "ad.key": "Chave de admin",
 "ad.open": "Abrir painel",
 "ad.k": "Visão geral do gateway",

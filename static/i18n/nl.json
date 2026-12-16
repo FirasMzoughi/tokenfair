@@ -92,7 +92,7 @@
 "pg.msg": "Bericht",
 "pg.ph": "Schrijf een bericht…",
 "ad.login.h": "Dashboard",
-"ad.login.p": "Voer de beheerderssleutel uit je tokenfair.toml in. Die blijft alleen in dit browsertabblad.",
+"ad.login.p": "Voer de beheerderssleutel in: de regel TOKENFAIR_ADMIN_KEY in het .env-bestand van je server. Die blijft alleen in dit browsertabblad.",
 "ad.key": "Beheerderssleutel",
 "ad.open": "Dashboard openen",
 "ad.k": "Overzicht van de gateway",

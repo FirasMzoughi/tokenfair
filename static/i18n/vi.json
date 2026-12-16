@@ -92,7 +92,7 @@
 "pg.msg": "Tin nhắn",
 "pg.ph": "Nhập tin nhắn…",
 "ad.login.h": "Bảng điều khiển",
-"ad.login.p": "Nhập admin key trong tokenfair.toml. Key chỉ được lưu trong tab trình duyệt này.",
+"ad.login.p": "Nhập admin key: dòng TOKENFAIR_ADMIN_KEY trong tệp .env trên máy chủ của bạn. Key chỉ được lưu trong tab trình duyệt này.",
 "ad.key": "Admin key",
 "ad.open": "Mở bảng điều khiển",
 "ad.k": "Tổng quan gateway",

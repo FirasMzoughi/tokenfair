@@ -92,7 +92,7 @@
 "pg.msg": "Message",
 "pg.ph": "Écrivez un message…",
 "ad.login.h": "Tableau de bord",
-"ad.login.p": "Saisissez la clé admin de votre tokenfair.toml. Elle reste uniquement dans cet onglet.",
+"ad.login.p": "Saisissez la clé admin : la ligne TOKENFAIR_ADMIN_KEY du fichier .env de votre serveur. Elle reste uniquement dans cet onglet.",
 "ad.key": "Clé admin",
 "ad.open": "Ouvrir le tableau de bord",
 "ad.k": "Vue d'ensemble de la passerelle",

@@ -92,7 +92,7 @@
 "pg.msg": "메시지",
 "pg.ph": "메시지를 입력하세요…",
 "ad.login.h": "대시보드",
-"ad.login.p": "tokenfair.toml에 있는 관리자 키를 입력하세요. 키는 이 브라우저 탭에만 저장됩니다.",
+"ad.login.p": "관리자 키를 입력하세요. 서버의 .env 파일에 있는 TOKENFAIR_ADMIN_KEY 줄입니다. 키는 이 브라우저 탭에만 저장됩니다.",
 "ad.key": "관리자 키",
 "ad.open": "대시보드 열기",
 "ad.k": "게이트웨이 개요",

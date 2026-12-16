@@ -92,7 +92,7 @@
 "pg.msg": "Wiadomość",
 "pg.ph": "Napisz wiadomość…",
 "ad.login.h": "Panel",
-"ad.login.p": "Wpisz klucz administratora z pliku tokenfair.toml. Zostaje tylko w tej karcie przeglądarki.",
+"ad.login.p": "Wpisz klucz administratora: wiersz TOKENFAIR_ADMIN_KEY w pliku .env na Twoim serwerze. Zostaje tylko w tej karcie przeglądarki.",
 "ad.key": "Klucz administratora",
 "ad.open": "Otwórz panel",
 "ad.k": "Przegląd bramy",

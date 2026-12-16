@@ -92,7 +92,7 @@
 "pg.msg": "Messaggio",
 "pg.ph": "Scrivi un messaggio…",
 "ad.login.h": "Dashboard",
-"ad.login.p": "Inserisci la chiave admin del tuo tokenfair.toml. Resta solo in questa scheda del browser.",
+"ad.login.p": "Inserisci la chiave admin: la riga TOKENFAIR_ADMIN_KEY nel file .env del tuo server. Resta solo in questa scheda del browser.",
 "ad.key": "Chiave admin",
 "ad.open": "Apri la dashboard",
 "ad.k": "Panoramica del gateway",

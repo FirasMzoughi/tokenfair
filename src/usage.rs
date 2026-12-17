@@ -226,9 +226,12 @@ impl Usage {
         fresh
     }
 
+    /// Callers seen today, busiest first. The app-wide counter ("<key>|app")
+    /// shares the map but is not a caller, so it is left out.
     pub fn top_users(&self, n: usize) -> (usize, Vec<(String, Counter)>) {
         let g = self.lock();
-        let mut v: Vec<_> = g.users.iter().map(|(k, c)| (k.clone(), *c)).collect();
+        let mut v: Vec<_> =
+            g.users.iter().filter(|(k, _)| !k.ends_with("|app")).map(|(k, c)| (k.clone(), *c)).collect();
         v.sort_by(|a, b| b.1.tokens.cmp(&a.1.tokens).then(b.1.requests.cmp(&a.1.requests)));
         let total = v.len();
         v.truncate(n);
@@ -287,6 +290,16 @@ mod tests {
 
     fn lim(r: u64, t: u64) -> Limits {
         Limits { requests: Some(r), tokens: Some(t), rpm: None }
+    }
+
+    #[test]
+    fn app_counter_is_not_a_user() {
+        let u = Usage::new(T);
+        let s = vec![("backend|app-server".to_string(), lim(10, 1000)), ("backend|app".to_string(), lim(100, 10000))];
+        u.reserve(&s, T).unwrap();
+        let (total, top) = u.top_users(10);
+        assert_eq!(total, 1);
+        assert_eq!(top[0].0, "backend|app-server");
     }
 
     #[test]

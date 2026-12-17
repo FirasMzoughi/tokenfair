@@ -92,7 +92,7 @@
 "pg.msg": "消息",
 "pg.ph": "输入消息…",
 "ad.login.h": "控制台",
-"ad.login.p": "输入 tokenfair.toml 中的管理员密钥。它只保存在当前浏览器标签页。",
+"ad.login.p": "输入管理员密钥：即服务器 .env 文件中的 TOKENFAIR_ADMIN_KEY 一行。它只保存在当前浏览器标签页。",
 "ad.key": "管理员密钥",
 "ad.open": "打开控制台",
 "ad.k": "网关概览",

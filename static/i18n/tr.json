@@ -92,7 +92,7 @@
 "pg.msg": "Mesaj",
 "pg.ph": "Bir mesaj yazın…",
 "ad.login.h": "Panel",
-"ad.login.p": "tokenfair.toml dosyanızdaki yönetici anahtarını girin. Yalnızca bu tarayıcı sekmesinde kalır.",
+"ad.login.p": "Yönetici anahtarını girin: sunucunuzdaki .env dosyasında bulunan TOKENFAIR_ADMIN_KEY satırı. Yalnızca bu tarayıcı sekmesinde kalır.",
 "ad.key": "Yönetici anahtarı",
 "ad.open": "Paneli aç",
 "ad.k": "Ağ geçidine genel bakış",

@@ -92,7 +92,7 @@
 "pg.msg": "Pesan",
 "pg.ph": "Tulis pesan…",
 "ad.login.h": "Dasbor",
-"ad.login.p": "Masukkan kunci admin dari tokenfair.toml Anda. Kunci hanya disimpan di tab browser ini.",
+"ad.login.p": "Masukkan kunci admin: baris TOKENFAIR_ADMIN_KEY di file .env server Anda. Kunci hanya disimpan di tab browser ini.",
 "ad.key": "Kunci admin",
 "ad.open": "Buka dasbor",
 "ad.k": "Ringkasan gateway",

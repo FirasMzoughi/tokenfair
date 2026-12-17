@@ -115,6 +115,35 @@ telegram_bot_token = "${TELEGRAM_BOT_TOKEN}"
 telegram_chat_id = "${TELEGRAM_CHAT_ID}"
 threshold_percent = 80'''
 
+_extras = '''[cache]
+enabled = true          # same question, same app: answered from memory
+ttl_secs = 3600
+
+[style]
+system_prompt = "Answer briefly and kindly, in the user's language."
+
+[moderation]
+enabled = true          # checks messages with Groq's free safety model
+provider = "groq"
+
+[byok]
+enabled = true          # users may bring their own provider key
+
+[[keys]]
+name = "shop"
+key = "${SHOP_KEY}"
+kind = "server"
+app_daily_requests = 2000
+route = "fast"          # what "auto" means for this app
+system_prompt = "You help customers of a shoe shop."
+moderation = false'''
+_byok = '''curl https://ai.example.com/v1/chat/completions \\
+  -H "Authorization: Bearer tf_sk_..." \\
+  -H "X-Tokenfair-Provider: groq" \\
+  -H "X-Tokenfair-Provider-Key: gsk_the_users_own_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"auto","messages":[{"role":"user","content":"Hello"}]}\''''
+
 PAGES["docs"] = dict(
     num="01", kicker_key="nav.docs", kicker="Docs", active="/docs",
     title="Documentation", lead="Everything you need to run Tokenfair and call it from your app, in one page.",
@@ -152,6 +181,12 @@ PAGES["docs"] = dict(
 {h2("upstream", "On top of LiteLLM or FreeLLMAPI")}
 <p>Already run a gateway? Add it as one provider. Tokenfair keeps doing the per-user shares and messages, and your gateway keeps doing what it does.</p>
 {code(_litellm, "tokenfair.toml")}
+{h2("extras", "Extras for your apps")}
+<p>Four optional sections, each off until you turn it on. Every app can switch them for itself in its own <code>[[keys]]</code> block.</p>
+{table(["Section", "What it does"], [["<code>[cache]</code>", "The same question to the same app is answered from memory for <code>ttl_secs</code>. No provider quota is spent and the user's share is not used. Answers live in memory only, never on disk. A client skips it with <code>X-Tokenfair-Cache: off</code>."], ["<code>[style]</code>", "One <code>system_prompt</code> in front of every conversation, so replies sound alike whichever provider answers. An app can set its own, or <code>\"\"</code> for none."], ["<code>[moderation]</code>", "Each message is checked by Groq's free <code>openai/gpt-oss-safeguard-20b</code> before any provider sees it. Harmful requests get a clear refusal with the code <code>content_blocked</code>. It turns itself off when the Groq key is empty, and lets messages through when the check can't run unless <code>on_unavailable = \"block\"</code>."], ["<code>[byok]</code>", "A user can send their own provider key. Their requests skip every free share and cost you nothing. The key is passed on to that provider only, and never logged or stored."]])}
+{code(_extras, "tokenfair.toml")}
+<p>Each app has its own key and daily caps, and now its own <code>route</code> and extras too. The dashboard shows how much of its day each app has used. A user's own key goes in two headers:</p>
+{code(_byok, "curl")}
 {h2("config", "All settings")}
 <p>Every setting is in one file, explained line by line in {ext("https://github.com/FirasMzoughi/tokenfair/blob/main/tokenfair.example.toml", "tokenfair.example.toml")}. Counters reset every day at midnight UTC and are kept in <code>state_file</code>, so a restart does not reset anyone's share.</p>
 ''',
@@ -189,6 +224,12 @@ PAGES["docs"] = dict(
 {h2("upstream", "فوق LiteLLM أو FreeLLMAPI")}
 <p>عندك بوابة أصلًا؟ أضفها كمزود واحد. يبقى Tokenfair مسؤولًا عن حصص المستخدمين ورسائلهم، وتبقى بوابتك تعمل كما هي.</p>
 {code(_litellm, "tokenfair.toml", "ar")}
+{h2("extras", "إضافات لتطبيقاتك")}
+<p>أربعة أقسام اختيارية، كل واحد متوقف حتى تشغّله. ويستطيع كل تطبيق تغييرها لنفسه في قسم <code>[[keys]]</code> الخاص به.</p>
+{table(["القسم", "ماذا يفعل"], [["<code>[cache]</code>", "السؤال نفسه للتطبيق نفسه يُجاب من الذاكرة طوال <code>ttl_secs</code>، فلا تُصرف حصة أي مزود ولا حصة المستخدم. الإجابات تبقى في الذاكرة فقط ولا تُكتب على القرص. ويتجاوزها العميل بالترويسة <code>X-Tokenfair-Cache: off</code>."], ["<code>[style]</code>", "رسالة <code>system_prompt</code> واحدة في بداية كل محادثة، فتتشابه الردود أيًا كان المزود. ويمكن لكل تطبيق أن يضع رسالته، أو <code>\"\"</code> لإلغائها."], ["<code>[moderation]</code>", "تُفحص كل رسالة بنموذج Groq المجاني <code>openai/gpt-oss-safeguard-20b</code> قبل أن يراها أي مزود، ويُرفض الطلب المؤذي برسالة واضحة رمزها <code>content_blocked</code>. يتوقف وحده إذا كان مفتاح Groq فارغًا، ويمرر الرسائل إذا تعذر الفحص إلا مع <code>on_unavailable = \"block\"</code>."], ["<code>[byok]</code>", "يستطيع المستخدم إرسال مفتاحه لدى المزود، فلا تمس طلباته أي حصة مجانية ولا تكلفك شيئًا. يُمرَّر المفتاح إلى ذلك المزود فقط، ولا يُسجَّل ولا يُحفظ."]])}
+{code(_extras, "tokenfair.toml", "ar")}
+<p>لكل تطبيق مفتاحه وحصته اليومية، والآن مساره <code>route</code> وإضافاته أيضًا. وتعرض لوحة التحكم كم استعمل كل تطبيق من يومه. ومفتاح المستخدم الخاص يُرسل في ترويستين:</p>
+{code(_byok, "curl", "ar")}
 {h2("config", "كل الإعدادات")}
 <p>كل إعداد في ملف واحد، مشروح سطرًا سطرًا في {ext("https://github.com/FirasMzoughi/tokenfair/blob/main/tokenfair.example.toml", "tokenfair.example.toml")}. العدادات تتجدد كل يوم عند منتصف الليل بتوقيت UTC وتُحفظ في <code>state_file</code>، فإعادة التشغيل لا تعيد حصة أحد.</p>
 ''')
@@ -609,6 +650,7 @@ PAGES["changelog"] = dict(
 <li>Kind messages in 20 languages when a share runs out, with the time it renews.</li>
 <li>An Arabic route, Telegram alerts before a provider runs dry, a dashboard and a public status page.</li>
 <li>A website in 20 languages, with guides for free API keys and self-hosting.</li>
+<li>Optional extras: an answer cache for repeated questions, one reply style for all providers, a route and settings for each app, a content filter with Groq's free safety model, and users' own provider keys.</li>
 </ul>
 {h2("next", "Next")}
 <ul><li>Arabic model tests, to pick the best free model for Arabic.</li><li>A pre-built Docker image and release files.</li><li>A hosted version, later, for people who don't want a server.</li></ul>
@@ -624,6 +666,7 @@ PAGES["changelog"] = dict(
 <li>رسائل لطيفة بعشرين لغة حين تنفد الحصة، مع وقت تجددها.</li>
 <li>مسار للعربية، وتنبيهات تيليغرام قبل أن تنفد حصة مزود، ولوحة تحكم، وصفحة حالة عامة.</li>
 <li>موقع بعشرين لغة، مع أدلة لمفاتيح API المجانية والاستضافة الذاتية.</li>
+<li>إضافات اختيارية: ذاكرة للأسئلة المتكررة، وأسلوب رد واحد لكل المزودين، ومسار وإعدادات لكل تطبيق، وفلتر محتوى بنموذج Groq المجاني للسلامة، ومفاتيح المستخدمين الخاصة.</li>
 </ul>
 {h2("next", "القادم")}
 <ul><li>اختبار النماذج بالعربية لاختيار أفضل نموذج مجاني لها.</li><li>صورة Docker جاهزة وملفات إصدار.</li><li>نسخة مستضافة لاحقًا لمن لا يريد خادمًا.</li></ul>
@@ -635,23 +678,23 @@ PAGES["privacy"] = dict(
     title="Privacy", lead="What Tokenfair keeps, what it sends, and what it never does.",
     en=f'''
 {h2("never", "What it never does")}
-<ul><li>No analytics, no tracking, no cookies, no calls home. The project counts downloads only from GitHub and Docker numbers.</li><li>It does not store prompts or replies.</li><li>It does not send your keys anywhere except to the provider they belong to.</li></ul>
+<ul><li>No analytics, no tracking, no cookies, no calls home. The project counts downloads only from GitHub and Docker numbers.</li><li>It does not store prompts or replies on disk. With <code>[cache]</code> on, answers to repeated questions stay in memory for <code>ttl_secs</code> and are gone on restart.</li><li>It never logs or keeps a user's own provider key.</li><li>It does not send your keys anywhere except to the provider they belong to.</li></ul>
 {h2("keeps", "What it keeps, for one day")}
 {table(["Data", "Why", "How long"], [["Request and token counts per user id", "To give each person their share", "Until midnight UTC"], ["The IP address of visitors who are not signed in", "To give visitors a share", "Until midnight UTC"], ["Each provider's counts and last error", "To pick a provider and show the dashboard", "Until midnight UTC"]])}
 <p>All of it sits in one JSON file on the server of whoever runs Tokenfair.</p>
 {h2("sends", "Where prompts go")}
-<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server.</p>
+<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server. With <code>[moderation]</code> on, each message is also sent to Groq to be checked.</p>
 {h2("browser", "In your browser")}
 <p>This website keeps your chosen language in your browser. The playground keeps the key you paste only in the current tab, and the dashboard does the same with the admin key.</p>
 ''',
     ar=f'''
 {h2("never", "ما لا يفعله أبدًا")}
-<ul><li>لا إحصاءات ولا تتبع ولا ملفات تعريف ارتباط ولا اتصال بنا. يعدّ المشروع التحميلات من أرقام GitHub وDocker فقط.</li><li>لا يحفظ الطلبات ولا الردود.</li><li>لا يرسل مفاتيحك إلى أي مكان غير المزود صاحب المفتاح.</li></ul>
+<ul><li>لا إحصاءات ولا تتبع ولا ملفات تعريف ارتباط ولا اتصال بنا. يعدّ المشروع التحميلات من أرقام GitHub وDocker فقط.</li><li>لا يحفظ الطلبات ولا الردود على القرص. ومع تشغيل <code>[cache]</code> تبقى إجابات الأسئلة المتكررة في الذاكرة طوال <code>ttl_secs</code> وتزول عند إعادة التشغيل.</li><li>لا يسجّل مفتاح المستخدم الخاص ولا يحفظه أبدًا.</li><li>لا يرسل مفاتيحك إلى أي مكان غير المزود صاحب المفتاح.</li></ul>
 {h2("keeps", "ما يحفظه ليوم واحد")}
 {table(["البيانات", "لماذا", "إلى متى"], [["عدد الطلبات والكلمات لكل معرّف مستخدم", "ليأخذ كل شخص حصته", "حتى منتصف الليل UTC"], ["عنوان IP للزوار غير المسجلين", "ليأخذ الزوار حصة", "حتى منتصف الليل UTC"], ["أرقام كل مزود وآخر خطأ له", "لاختيار المزود وعرض لوحة التحكم", "حتى منتصف الليل UTC"]])}
 <p>كل ذلك في ملف JSON واحد على خادم من يشغّل Tokenfair.</p>
 {h2("sends", "أين تذهب الطلبات")}
-<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك.</p>
+<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك. ومع تشغيل <code>[moderation]</code> تُرسل كل رسالة أيضًا إلى Groq لفحصها.</p>
 {h2("browser", "في متصفحك")}
 <p>يحفظ هذا الموقع اللغة التي اخترتها في متصفحك. وصفحة التجربة تحفظ المفتاح الذي تلصقه في التبويب الحالي فقط، ولوحة التحكم تفعل الشيء نفسه بمفتاح الإدارة.</p>
 ''')

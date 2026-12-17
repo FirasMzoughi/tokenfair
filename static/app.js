@@ -18,6 +18,7 @@
     "ad.ok": "Ready", "ad.cool": "Resting", "ad.off": "Off", "ad.full": "Quota used", "ad.nolimit": "no limit", "ad.none": "Nobody yet today.", "ad.tk": "tokens", "ad.all": "Show all", "ad.less": "Show fewer", "ad.upd": "Updated",
     "ad.th.user": "User", "ad.th.key": "Key", "ad.th.req": "Requests", "ad.th.tok": "Tokens",
     "ad.bad": "Wrong admin key.", "ad.offapi": "The admin API is off. Set server.admin_key in the config.",
+    "ad.route": "Route", "ad.f.style": "Reply style", "ad.f.cache": "Answer cache", "ad.f.mod": "Content filter", "ad.f.byok": "Own keys", "ad.on": "On", "ad.hits": "Answers reused", "ad.saved": "Answers saved", "ad.checked": "Messages checked", "ad.blocked": "Messages blocked", "ad.ownreq": "Requests with own keys",
     "dur.h": "h", "dur.m": "m",
     "stp.up": "All systems running", "stp.some": "Running, some providers resting", "stp.none": "No provider is ready",
     "stp.down": "Cannot reach this server", "stp.ok": "Ready", "stp.rest": "Resting", "stp.off": "Off", "stp.uptime": "Up for", "stp.ver": "Version",
@@ -404,6 +405,27 @@ const res = await ai.chat.completions.create(
         if (p.last_error) card.append(el("div", "pc-err", p.last_error));
         return card;
       }));
+      $("#apps").replaceChildren(...(data.keys || []).map((k) => {
+        const card = el("article", "pcard");
+        const top = el("div", "pc-top"); const name = el("div"); name.append(el("div", "pc-name", k.name), el("div", "pc-model", `${t("ad.route")}: ${k.route}`));
+        const full = (k.app_daily_requests && k.requests >= k.app_daily_requests) || (k.app_daily_tokens && k.tokens >= k.app_daily_tokens);
+        const b = el("span", "badge " + (full ? "bad" : "ok")); b.append(el("span", "dot " + (full ? "bad" : "ok")), document.createTextNode(full ? t("ad.full") : t("ad.ok")));
+        top.append(name, b); card.append(top, metric(t("ad.th.req"), k.requests, k.app_daily_requests), metric(t("ad.th.tok"), k.tokens, k.app_daily_tokens));
+        const on = [["style", "ad.f.style"], ["cache", "ad.f.cache"], ["moderation", "ad.f.mod"], ["own_keys", "ad.f.byok"]].filter(([f]) => k[f]).map(([, l]) => t(l));
+        if (on.length) card.append(el("div", "pc-model", on.join(" · ")));
+        return card;
+      }));
+      const f = data.features || {}, extras = [];
+      const fact = (label, value) => { const row = el("div", "row"); const v = el("b", null, value); v.dir = "ltr"; row.append(el("span", null, label), v); return row; };
+      const fcard = (title, sub, rows, err) => {
+        const card = el("article", "pcard"); const top = el("div", "pc-top"); const name = el("div"); name.append(el("div", "pc-name", title), el("div", "pc-model", sub));
+        const b = el("span", "badge ok"); b.append(el("span", "dot ok"), document.createTextNode(t("ad.on"))); top.append(name, b);
+        const body = el("div", "pc-m"); body.append(...rows); card.append(top, body); if (err) card.append(el("div", "pc-err", err)); return card;
+      };
+      if (f.cache && f.cache.enabled) extras.push(fcard(t("ad.f.cache"), dur(f.cache.ttl_secs), [fact(t("ad.hits"), fmt(f.cache.hits)), fact(t("ad.saved"), fmt(f.cache.entries))]));
+      if (f.moderation && f.moderation.enabled) extras.push(fcard(t("ad.f.mod"), f.moderation.model, [metric(t("ad.checked"), f.moderation.requests, f.moderation.daily_requests), fact(t("ad.blocked"), fmt(f.moderation.blocked))], f.moderation.last_error));
+      if (f.own_keys && f.own_keys.enabled) extras.push(fcard(t("ad.f.byok"), (f.own_keys.providers || []).join(", "), [fact(t("ad.ownreq"), fmt(f.own_keys.requests))]));
+      $("#extras").replaceChildren(...extras); $("#extras-sec").classList.toggle("hidden", !extras.length);
       const top = [...data.top_users].sort((a, b) => b.requests - a.requests || b.tokens - a.tokens), max = Math.max(1, ...top.map((u) => u.requests)), shown = showAll ? top : top.slice(0, 8);
       $("#users").replaceChildren(...(top.length ? shown.map((u, i) => {
         const li = el("li"); const who = el("div", "u-who"); who.append(el("span", "u-id", u.user), el("span", "u-key", u.key));

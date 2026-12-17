@@ -84,7 +84,20 @@ pub enum Msg {
     InvalidKey,
     ProvidersBusy,
     BadRequest,
+    ContentBlocked,
+    ByokOff,
+    ByokProvider,
+    ByokRejected,
+    ByokLimit,
+    ByokFailed,
 }
+
+/// Every message, for tests and tools.
+pub const ALL_MSGS: [Msg; 16] = [
+    Msg::UserQuota, Msg::AnonQuota, Msg::AppQuota, Msg::RateLimit, Msg::LoginRequired, Msg::SessionInvalid,
+    Msg::OriginNotAllowed, Msg::InvalidKey, Msg::ProvidersBusy, Msg::BadRequest, Msg::ContentBlocked,
+    Msg::ByokOff, Msg::ByokProvider, Msg::ByokRejected, Msg::ByokLimit, Msg::ByokFailed,
+];
 
 impl Msg {
     pub fn code(self) -> &'static str {
@@ -99,6 +112,12 @@ impl Msg {
             Msg::InvalidKey => "invalid_key",
             Msg::ProvidersBusy => "providers_busy",
             Msg::BadRequest => "bad_request",
+            Msg::ContentBlocked => "content_blocked",
+            Msg::ByokOff => "own_key_not_allowed",
+            Msg::ByokProvider => "own_key_provider",
+            Msg::ByokRejected => "own_key_rejected",
+            Msg::ByokLimit => "own_key_limit",
+            Msg::ByokFailed => "own_key_provider_down",
         }
     }
 }
@@ -115,6 +134,12 @@ fn key(msg: Msg) -> &'static str {
         Msg::InvalidKey => "gw.key",
         Msg::ProvidersBusy => "gw.busy",
         Msg::BadRequest => "gw.bad",
+        Msg::ContentBlocked => "gw.blocked",
+        Msg::ByokOff => "gw.byok.off",
+        Msg::ByokProvider => "gw.byok.provider",
+        Msg::ByokRejected => "gw.byok.rejected",
+        Msg::ByokLimit => "gw.byok.limit",
+        Msg::ByokFailed => "gw.byok.failed",
     }
 }
 
@@ -183,6 +208,12 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::En, Msg::InvalidKey) => "This Tokenfair key is not valid.".into(),
         (Lang::En, Msg::ProvidersBusy) => format!("All free AI sources are busy right now. Please try again in {w}."),
         (Lang::En, Msg::BadRequest) => "The request could not be read.".into(),
+        (Lang::En, Msg::ContentBlocked) => "This message can't be answered because it goes against this app's content rules.".into(),
+        (Lang::En, Msg::ByokOff) => "This app does not accept personal provider keys.".into(),
+        (Lang::En, Msg::ByokProvider) => "Say which provider your own key is for (X-Tokenfair-Provider), choosing one this app allows.".into(),
+        (Lang::En, Msg::ByokRejected) => "The provider refused your own API key. Check that it is correct and still active.".into(),
+        (Lang::En, Msg::ByokLimit) => format!("Your own API key has reached its provider's limit. Please try again in {w}."),
+        (Lang::En, Msg::ByokFailed) => "The provider of your own key did not answer. Please try again in a moment.".into(),
 
         (Lang::Ar, Msg::UserQuota) => format!("انتهت حصتك اليومية من الذكاء الاصطناعي. تتجدد بعد {w}."),
         (Lang::Ar, Msg::AnonQuota) => format!("انتهت الحصة المجانية للزوار اليوم. سجّل الدخول للحصول على المزيد، أو عد بعد {w}."),
@@ -194,6 +225,12 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::Ar, Msg::InvalidKey) => "مفتاح Tokenfair هذا غير صالح.".into(),
         (Lang::Ar, Msg::ProvidersBusy) => format!("كل مصادر الذكاء الاصطناعي المجانية مشغولة الآن. حاول مجددًا بعد {w}."),
         (Lang::Ar, Msg::BadRequest) => "تعذّرت قراءة الطلب.".into(),
+        (Lang::Ar, Msg::ContentBlocked) => "لا يمكن الرد على هذه الرسالة لأنها تخالف قواعد المحتوى في هذا التطبيق.".into(),
+        (Lang::Ar, Msg::ByokOff) => "هذا التطبيق لا يقبل مفاتيح المزوّدين الشخصية.".into(),
+        (Lang::Ar, Msg::ByokProvider) => "حدّد المزوّد الذي يتبعه مفتاحك (X-Tokenfair-Provider)، واختر واحدًا يسمح به هذا التطبيق.".into(),
+        (Lang::Ar, Msg::ByokRejected) => "رفض المزوّد مفتاح API الخاص بك. تأكد أنه صحيح وما زال فعّالًا.".into(),
+        (Lang::Ar, Msg::ByokLimit) => format!("بلغ مفتاح API الخاص بك حدّ مزوّده. حاول مجددًا بعد {w}."),
+        (Lang::Ar, Msg::ByokFailed) => "لم يردّ مزوّد مفتاحك. حاول مجددًا بعد قليل.".into(),
 
         (Lang::Fr, Msg::UserQuota) => format!("Vous avez utilisé votre quota d'IA du jour. Il se renouvelle dans {w}."),
         (Lang::Fr, Msg::AnonQuota) => format!("Le quota gratuit des visiteurs est épuisé pour aujourd'hui. Connectez-vous pour en avoir plus, ou revenez dans {w}."),
@@ -205,6 +242,12 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::Fr, Msg::InvalidKey) => "Cette clé Tokenfair n'est pas valide.".into(),
         (Lang::Fr, Msg::ProvidersBusy) => format!("Toutes les sources d'IA gratuites sont occupées. Réessayez dans {w}."),
         (Lang::Fr, Msg::BadRequest) => "La requête n'a pas pu être lue.".into(),
+        (Lang::Fr, Msg::ContentBlocked) => "Ce message ne peut pas recevoir de réponse car il enfreint les règles de contenu de cette application.".into(),
+        (Lang::Fr, Msg::ByokOff) => "Cette application n'accepte pas les clés personnelles de fournisseur.".into(),
+        (Lang::Fr, Msg::ByokProvider) => "Indiquez le fournisseur de votre propre clé (X-Tokenfair-Provider), parmi ceux que cette application autorise.".into(),
+        (Lang::Fr, Msg::ByokRejected) => "Le fournisseur a refusé votre propre clé API. Vérifiez qu'elle est correcte et toujours active.".into(),
+        (Lang::Fr, Msg::ByokLimit) => format!("Votre propre clé API a atteint la limite de son fournisseur. Réessayez dans {w}."),
+        (Lang::Fr, Msg::ByokFailed) => "Le fournisseur de votre clé n'a pas répondu. Réessayez dans un instant.".into(),
         _ => unreachable!("other languages return above"),
     }
 }
@@ -303,8 +346,7 @@ mod tests {
     #[test]
     fn every_language_has_every_message() {
         for (lang, code) in ALL {
-            for msg in [Msg::UserQuota, Msg::AnonQuota, Msg::AppQuota, Msg::RateLimit, Msg::LoginRequired,
-                Msg::SessionInvalid, Msg::OriginNotAllowed, Msg::InvalidKey, Msg::ProvidersBusy, Msg::BadRequest] {
+            for msg in ALL_MSGS {
                 let t = text(msg, lang, Some(2 * 3600 + 5 * 60));
                 assert!(!t.contains("{w}") && !t.contains("{n}"), "{code}: {t}");
                 if !matches!(lang, Lang::En | Lang::Ar | Lang::Fr) {

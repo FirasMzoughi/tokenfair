@@ -35,7 +35,8 @@
   /**
    * chat(input, options) -> Promise<string>
    *  input:   a string, or an array of { role, content } messages
-   *  options: { model, maxTokens, onToken(text), token, signal, lang }
+   *  options: { model, maxTokens, onToken(text), token, signal, lang, providerKey, provider }
+   *  providerKey: the user's own key for `provider`, when the server allows it (never stored)
    */
   async function chat(input, opts) {
     opts = opts || {};
@@ -44,6 +45,8 @@
     var token = opts.token === undefined ? supabaseToken() : opts.token;
     if (token) headers["X-User-Token"] = token;
     if (opts.lang) headers["X-Tokenfair-Lang"] = opts.lang;
+    if (opts.providerKey) headers["X-Tokenfair-Provider-Key"] = opts.providerKey;
+    if (opts.provider) headers["X-Tokenfair-Provider"] = opts.provider;
     var stream = typeof opts.onToken === "function";
     var body = { model: opts.model || "auto", messages: messages, stream: stream };
     if (opts.maxTokens) body.max_tokens = opts.maxTokens;

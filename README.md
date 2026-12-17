@@ -81,6 +81,16 @@ The error is OpenAI-shaped, so existing clients handle it, and its message is re
 With `quota_reply = "message"` on a key, the notice arrives as a normal chat reply instead, so even a builder-made app shows it nicely.
 Every answer carries `x-tokenfair-provider`, `x-tokenfair-requests-remaining` and `x-tokenfair-tokens-remaining`.
 
+## Extras
+
+Each one is a section in the config, and each app can switch it on or off in its own `[[keys]]` block.
+
+- **Answer cache** (`[cache]`): the same question to the same app is answered from memory for `ttl_secs`, without using a provider's quota or the user's share. Send `X-Tokenfair-Cache: off` to skip it.
+- **Reply style** (`[style]`): one `system_prompt` in front of every conversation, so answers sound alike whichever provider replies. An app can set its own `system_prompt`.
+- **Several apps on one server**: give each app its own `[[keys]]` block, with its own key, daily caps (`app_daily_requests`, `app_daily_tokens`), `route` and extras. The dashboard shows each app's day.
+- **Content filter** (`[moderation]`): each message is checked by Groq's free `openai/gpt-oss-safeguard-20b` before any provider sees it, and harmful requests get a clear refusal (`content_blocked`). It turns itself off when the Groq key is empty, and lets messages through if the check cannot run unless `on_unavailable = "block"`.
+- **Users' own keys** (`[byok]`): a user sends `X-Tokenfair-Provider-Key` (and `X-Tokenfair-Provider`) to use their own provider account. Those requests skip every free share and cost you nothing; the key is passed on and never logged or stored.
+
 ## Pages
 
 | Path | What it is |

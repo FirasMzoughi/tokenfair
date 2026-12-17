@@ -20,6 +20,92 @@ pub struct Config {
     pub routes: HashMap<String, Vec<String>>,
     #[serde(default)]
     pub keys: Vec<Key>,
+    #[serde(default)]
+    pub cache: Cache,
+    #[serde(default)]
+    pub style: Style,
+    #[serde(default)]
+    pub moderation: Moderation,
+    #[serde(default)]
+    pub byok: Byok,
+}
+
+/// Answers kept in memory, so the same question asked again costs no provider quota.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Cache {
+    pub enabled: bool,
+    /// How long a saved answer stays valid.
+    pub ttl_secs: u64,
+    pub max_entries: usize,
+    /// Answers longer than this are not saved.
+    pub max_answer_bytes: usize,
+}
+
+impl Default for Cache {
+    fn default() -> Self {
+        Self { enabled: false, ttl_secs: 3600, max_entries: 1000, max_answer_bytes: 32 * 1024 }
+    }
+}
+
+/// One system prompt added to every request, so replies keep the same voice
+/// whichever provider answers.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Style {
+    pub system_prompt: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum OnUnavailable {
+    /// Answer anyway when the filter cannot run (out of quota, down).
+    #[default]
+    Allow,
+    /// Refuse to answer when the filter cannot run.
+    Block,
+}
+
+/// Check each user message with a safety model before it reaches a provider.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Moderation {
+    pub enabled: bool,
+    /// A provider from `[[providers]]`; its URL and API key are used.
+    pub provider: String,
+    pub model: String,
+    /// Your own rules. Empty = the built-in policy.
+    pub policy: Option<String>,
+    pub daily_requests: Option<u64>,
+    pub rpm: Option<u32>,
+    pub on_unavailable: OnUnavailable,
+    /// Only the last this-many characters of the message are checked.
+    pub max_chars: usize,
+}
+
+impl Default for Moderation {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            provider: "groq".into(),
+            model: "openai/gpt-oss-safeguard-20b".into(),
+            policy: None,
+            daily_requests: Some(100),
+            rpm: Some(3),
+            on_unavailable: OnUnavailable::Allow,
+            max_chars: 4000,
+        }
+    }
+}
+
+/// Bring your own key: a user may send their own provider key and skip the free shares.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Byok {
+    pub enabled: bool,
+    /// Providers a personal key may be used with. Empty = every provider in the config
+    /// that is not switched off with `enabled = false`.
+    pub providers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -156,6 +242,32 @@ pub struct Key {
     pub max_output_tokens: Option<u32>,
     #[serde(default)]
     pub quota_reply: QuotaReply,
+    /// This app's own route for model "auto" (a name from `[routes]`).
+    #[serde(default)]
+    pub route: Option<String>,
+    /// This app's own system prompt. Overrides `[style]`; "" turns it off for this app.
+    #[serde(default)]
+    pub system_prompt: Option<String>,
+    /// Turn the answer cache off for this app (`false`). Default: follow `[cache]`.
+    #[serde(default)]
+    pub cache: Option<bool>,
+    /// Turn the content filter on or off for this app. Default: follow `[moderation]`.
+    #[serde(default)]
+    pub moderation: Option<bool>,
+    /// Allow or refuse personal provider keys for this app. Default: follow `[byok]`.
+    #[serde(default)]
+    pub byok: Option<bool>,
+}
+
+impl Key {
+    /// The system prompt for this app: its own, else the global one. Empty = none.
+    pub fn style<'a>(&'a self, global: &'a Style) -> Option<&'a str> {
+        self.system_prompt
+            .as_deref()
+            .or(global.system_prompt.as_deref())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    }
 }
 
 fn yes() -> bool {
@@ -203,6 +315,18 @@ fn blank(v: &Option<String>) -> bool {
 }
 
 impl Config {
+    pub fn cache_on(&self, k: &Key) -> bool {
+        self.cache.enabled && k.cache != Some(false)
+    }
+
+    pub fn moderation_on(&self, k: &Key) -> bool {
+        k.moderation.unwrap_or(self.moderation.enabled)
+    }
+
+    pub fn byok_on(&self, k: &Key) -> bool {
+        k.byok.unwrap_or(self.byok.enabled)
+    }
+
     pub fn from_toml(raw: &str) -> Result<Self, String> {
         let text = expand_env(raw, |k| std::env::var(k).ok());
         let mut cfg: Config = toml::from_str(&text).map_err(|e| format!("config: {e}"))?;
@@ -237,6 +361,10 @@ impl Config {
             }
         }
 
+        // Providers the owner did not switch off; a personal key may use them even
+        // when the owner's own key is empty.
+        let switched_on: Vec<String> =
+            self.providers.iter().filter(|p| p.enabled).map(|p| p.name.clone()).collect();
         let mut names = HashSet::new();
         for p in &mut self.providers {
             if !names.insert(p.name.clone()) {
@@ -282,6 +410,54 @@ impl Config {
                 return Err(format!("browser key '{}' needs allowed_origins", k.name));
             }
         }
+        for k in &self.keys {
+            if let Some(r) = &k.route
+                && !self.routes.contains_key(r) {
+                return Err(format!("key '{}': route '{r}' is not in [routes]", k.name));
+            }
+        }
+
+        if self.cache.max_entries == 0 || self.cache.ttl_secs == 0 {
+            self.cache.enabled = false;
+        }
+        if blank(&self.style.system_prompt) {
+            self.style.system_prompt = None;
+        }
+        if blank(&self.moderation.policy) {
+            self.moderation.policy = None;
+        }
+        self.moderation.max_chars = self.moderation.max_chars.max(200);
+        let wants_moderation = self.moderation.enabled || self.keys.iter().any(|k| k.moderation == Some(true));
+        if wants_moderation {
+            let usable = self
+                .providers
+                .iter()
+                .find(|p| p.name == self.moderation.provider)
+                .is_some_and(|p| p.enabled);
+            if !usable {
+                eprintln!(
+                    "[tokenfair] content filter off: provider '{}' is missing or has no API key",
+                    self.moderation.provider
+                );
+                self.moderation.enabled = false;
+                for k in &mut self.keys {
+                    if k.moderation == Some(true) {
+                        k.moderation = None;
+                    }
+                }
+            }
+        }
+        for n in &self.byok.providers {
+            if !names.contains(n) {
+                return Err(format!("byok names unknown provider '{n}'"));
+            }
+        }
+        if self.byok.providers.is_empty() {
+            self.byok.providers = switched_on;
+        } else {
+            self.byok.providers.retain(|n| switched_on.contains(n));
+        }
+
         if self.keys.is_empty() {
             eprintln!("[tokenfair] warning: no [[keys]] configured; every request will be refused");
         }

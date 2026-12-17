@@ -86,7 +86,49 @@ arabic = ["gemini", "mistral", "groq", "openrouter", "cloudflare"]
 fast = ["groq", "cloudflare"]
 
 # ---------------------------------------------------------------------------
+# Extras. Each one can also be switched per app in its [[keys]] block below.
+# ---------------------------------------------------------------------------
+
+[cache]
+# The same question to the same app within ttl_secs is answered from memory:
+# no provider quota is spent and the user's share is not used.
+# Clients can skip it with the header X-Tokenfair-Cache: off.
+enabled = true
+ttl_secs = 3600
+max_entries = 1000
+
+[style]
+# One system prompt in front of every conversation, so answers sound the same
+# whichever provider replies. Merged into the app's own system message if it has one.
+# system_prompt = "You are a friendly assistant. Answer briefly, in the user's language."
+
+[moderation]
+# Checks each message with Groq's free safety model before any provider sees it,
+# and refuses harmful requests with a clear message (code content_blocked).
+# Uses the "groq" provider's key; turns itself off when that key is empty.
+# Groq's free plan allowed about 100 checks a day for this model (December 2026),
+# so set daily_requests to your own account's limit.
+enabled = false
+provider = "groq"
+model = "openai/gpt-oss-safeguard-20b"
+daily_requests = 100
+rpm = 3
+on_unavailable = "allow"       # "block": refuse when the check cannot run
+# policy = "..."               # your own rules in place of the built-in ones
+
+[byok]
+# Users may send their own provider key (header X-Tokenfair-Provider-Key, and
+# X-Tokenfair-Provider to say which one). Their requests skip the free shares and
+# cost you nothing. Their keys are passed through and never logged or stored.
+enabled = false
+# providers = ["groq", "openrouter"]   # empty: every provider that is switched on
+
+# ---------------------------------------------------------------------------
 # Keys: what your apps use to call Tokenfair. Make one with: tokenfair keygen
+# Each app has its own key, quota and settings. Per-app options:
+#   route = "fast"                      # which route "auto" means for this app
+#   system_prompt = "..."               # its own style ("" for none)
+#   cache = false / moderation = true / byok = true
 # ---------------------------------------------------------------------------
 
 # Server key: for your backend. Send the user id in the X-Tokenfair-User header.

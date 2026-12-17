@@ -222,13 +222,15 @@ pub async fn identify(
             (format!("{}|ip:{client_ip}", key.name), anon)
         }
     };
-    let mut scopes = vec![(id, limits)];
-    if key.app_daily_requests.is_some() || key.app_daily_tokens.is_some() {
-        scopes.push((
+    // The whole app is always counted, so the dashboard can show each app's day;
+    // it only limits anything when the key sets app_daily_requests / app_daily_tokens.
+    let scopes = vec![
+        (id, limits),
+        (
             format!("{}|app", key.name),
             Limits { requests: key.app_daily_requests, tokens: key.app_daily_tokens, rpm: None },
-        ));
-    }
+        ),
+    ];
     let cors = if key.kind == KeyKind::Browser { origin } else { None };
     Ok(Caller { key, scopes, signed_in, origin: cors })
 }

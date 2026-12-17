@@ -47,16 +47,16 @@
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Sign in</h3><p>Open <a href="https://openrouter.ai" rel="noopener">openrouter.ai</a> and sign in.</p></div></li><li><span class="n mono">2</span><div><h3>Create the key</h3><p>Open <a href="https://openrouter.ai/settings/keys" rel="noopener">Settings → Keys</a> and press <b>Create Key</b>. You can set its credit limit to 0, so it can only use free models.</p></div></li><li><span class="n mono">3</span><div><h3>Copy it</h3><p>Copy the key. It is shown once.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
 <p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c47" data-i18n="copy">Copy</button></div><pre id="c47" dir="ltr">OPENROUTER_API_KEY=sk-or-your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c51" data-i18n="copy">Copy</button></div><pre id="c51" dir="ltr">OPENROUTER_API_KEY=sk-or-your_key_here</pre></div>
 <p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c48" data-i18n="copy">Copy</button></div><pre id="c48" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c52" data-i18n="copy">Copy</button></div><pre id="c52" dir="ltr">[[providers]]
 name = &quot;openrouter&quot;
 model = &quot;openrouter/free&quot;
 daily_requests = 50
 rpm = 20</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c49" data-i18n="copy">Copy</button></div><pre id="c49" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c50" data-i18n="copy">Copy</button></div><pre id="c50" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c53" data-i18n="copy">Copy</button></div><pre id="c53" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c54" data-i18n="copy">Copy</button></div><pre id="c54" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>Some free models are run by companies that may keep prompts. If a free model returns an error about data policy, check the privacy settings in your OpenRouter account.</p></div>
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
@@ -67,16 +67,16 @@ rpm = 20</pre></div>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>سجّل الدخول</h3><p>افتح <a href="https://openrouter.ai" rel="noopener">openrouter.ai</a> وسجّل الدخول.</p></div></li><li><span class="n mono">2</span><div><h3>أنشئ المفتاح</h3><p>افتح <a href="https://openrouter.ai/settings/keys" rel="noopener">Settings ← Keys</a> واضغط <b>Create Key</b>. يمكنك وضع حد الرصيد 0، فلا يستعمل إلا النماذج المجانية.</p></div></li><li><span class="n mono">3</span><div><h3>انسخه</h3><p>انسخ المفتاح، فهو يظهر مرة واحدة.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
 <p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c51" data-i18n="copy">نسخ</button></div><pre id="c51" dir="ltr">OPENROUTER_API_KEY=sk-or-your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c55" data-i18n="copy">نسخ</button></div><pre id="c55" dir="ltr">OPENROUTER_API_KEY=sk-or-your_key_here</pre></div>
 <p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c52" data-i18n="copy">نسخ</button></div><pre id="c52" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c56" data-i18n="copy">نسخ</button></div><pre id="c56" dir="ltr">[[providers]]
 name = &quot;openrouter&quot;
 model = &quot;openrouter/free&quot;
 daily_requests = 50
 rpm = 20</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c53" data-i18n="copy">نسخ</button></div><pre id="c53" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c54" data-i18n="copy">نسخ</button></div><pre id="c54" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c57" data-i18n="copy">نسخ</button></div><pre id="c57" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c58" data-i18n="copy">نسخ</button></div><pre id="c58" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>بعض النماذج المجانية تشغّلها شركات قد تحتفظ بالطلبات. إذا أرجع نموذج مجاني خطأً عن سياسة البيانات، راجع إعدادات الخصوصية في حسابك على OpenRouter.</p></div>
 </article>
       </div>

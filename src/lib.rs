@@ -3,9 +3,11 @@
 
 pub mod alerts;
 pub mod auth;
+pub mod cache;
 pub mod config;
 pub mod gateway;
 pub mod i18n;
+pub mod moderation;
 pub mod usage;
 mod web;
 
@@ -20,6 +22,7 @@ use serde_json::json;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -31,6 +34,11 @@ pub struct AppState {
     pub jwt: auth::JwtVerifier,
     pub http: reqwest::Client,
     pub started: i64,
+    pub cache: cache::Cache,
+    /// Messages the content filter refused since the server started.
+    pub blocked: AtomicU64,
+    /// Requests answered with a user's own provider key since the server started.
+    pub own_key_requests: AtomicU64,
     /// Every origin any browser key allows, for CORS preflight.
     browser_origins: Vec<String>,
 }
@@ -62,6 +70,9 @@ impl AppState {
             jwt: auth::JwtVerifier::new(cfg.auth.clone(), http.clone()),
             usage: usage::Usage::default(),
             started: usage::now(),
+            cache: cache::Cache::new(&cfg.cache),
+            blocked: AtomicU64::new(0),
+            own_key_requests: AtomicU64::new(0),
             cfg,
             keys,
             providers,
@@ -140,7 +151,7 @@ async fn preflight(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response {
         hs.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
             HeaderValue::from_static(
-                "authorization, content-type, apikey, x-tokenfair-key, x-user-token, x-tokenfair-lang, x-stainless-os, x-stainless-lang, x-stainless-arch, x-stainless-runtime, x-stainless-runtime-version, x-stainless-package-version, x-stainless-retry-count, x-stainless-timeout",
+                "authorization, content-type, cache-control, apikey, x-tokenfair-key, x-user-token, x-tokenfair-lang, x-tokenfair-cache, x-tokenfair-provider, x-tokenfair-provider-key, x-stainless-os, x-stainless-lang, x-stainless-arch, x-stainless-runtime, x-stainless-runtime-version, x-stainless-package-version, x-stainless-retry-count, x-stainless-timeout",
             ),
         );
         hs.insert(header::ACCESS_CONTROL_MAX_AGE, HeaderValue::from_static("600"));
@@ -222,12 +233,31 @@ async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response 
         .keys
         .iter()
         .map(|k| {
+            let today = st.usage.user(&format!("{}|app", k.name));
             json!({ "name": k.name, "kind": if k.kind == KeyKind::Browser { "browser" } else { "server" },
                     "user_daily_requests": k.user_daily_requests, "user_daily_tokens": k.user_daily_tokens,
                     "anon_daily_requests": k.anon_daily_requests, "app_daily_requests": k.app_daily_requests,
-                    "allowed_origins": k.allowed_origins })
+                    "app_daily_tokens": k.app_daily_tokens, "allowed_origins": k.allowed_origins,
+                    "requests": today.requests, "tokens": today.tokens,
+                    "route": k.route.as_deref().unwrap_or("default"),
+                    "style": k.style(&st.cfg.style).is_some(), "cache": st.cfg.cache_on(k),
+                    "moderation": st.cfg.moderation_on(k), "own_keys": st.cfg.byok_on(k) })
         })
         .collect();
+    let m = &st.cfg.moderation;
+    let mc = st.usage.provider(moderation::COUNTER);
+    let mh = st.usage.health(moderation::COUNTER);
+    let features = json!({
+        "cache": { "enabled": st.cfg.cache.enabled, "entries": st.cache.len(), "ttl_secs": st.cfg.cache.ttl_secs,
+                   "hits": st.cache.hits.load(Ordering::Relaxed), "saved": st.cache.stores.load(Ordering::Relaxed) },
+        "style": { "enabled": st.cfg.style.system_prompt.is_some() },
+        "moderation": { "enabled": m.enabled || st.cfg.keys.iter().any(|k| k.moderation == Some(true)),
+                        "provider": m.provider, "model": m.model, "requests": mc.requests,
+                        "daily_requests": m.daily_requests, "blocked": st.blocked.load(Ordering::Relaxed),
+                        "cooldown_seconds": (mh.cooldown_until - t).max(0), "last_error": mh.last_error },
+        "own_keys": { "enabled": st.cfg.byok.enabled || st.cfg.keys.iter().any(|k| k.byok == Some(true)),
+                      "providers": st.cfg.byok.providers, "requests": st.own_key_requests.load(Ordering::Relaxed) },
+    });
     let mut r = gateway::json_response(
         StatusCode::OK,
         &json!({
@@ -238,6 +268,7 @@ async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response 
             "providers": st.cfg.providers.iter().map(|p| provider_view(&st, p, true)).collect::<Vec<_>>(),
             "routes": st.cfg.routes,
             "keys": keys,
+            "features": features,
             "users_today": total_users,
             "top_users": users,
         }),

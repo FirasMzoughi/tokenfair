@@ -47,16 +47,16 @@
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Open AI Studio</h3><p>Go to <a href="https://aistudio.google.com/apikey" rel="noopener">aistudio.google.com/apikey</a> and sign in with a Google account.</p></div></li><li><span class="n mono">2</span><div><h3>Create the key</h3><p>Press <b>Create API key</b>. Pick an existing Google Cloud project or let AI Studio make one.</p></div></li><li><span class="n mono">3</span><div><h3>See your limits</h3><p>Open <a href="https://aistudio.google.com/rate-limit" rel="noopener">the rate-limit page</a> in AI Studio to see your numbers for each model.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
 <p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c31" data-i18n="copy">Copy</button></div><pre id="c31" dir="ltr">GEMINI_API_KEY=AIza_your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c35" data-i18n="copy">Copy</button></div><pre id="c35" dir="ltr">GEMINI_API_KEY=AIza_your_key_here</pre></div>
 <p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c32" data-i18n="copy">Copy</button></div><pre id="c32" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c36" data-i18n="copy">Copy</button></div><pre id="c36" dir="ltr">[[providers]]
 name = &quot;gemini&quot;
 model = &quot;gemini-3.5-flash-lite&quot;
 daily_requests = 500   # use the number AI Studio shows you
 rpm = 15</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c33" data-i18n="copy">Copy</button></div><pre id="c33" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c34" data-i18n="copy">Copy</button></div><pre id="c34" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c37" data-i18n="copy">Copy</button></div><pre id="c37" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c38" data-i18n="copy">Copy</button></div><pre id="c38" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>If AI Studio says the API is not available in your country, skip Gemini. The other providers are enough to start.</p></div>
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
@@ -67,16 +67,16 @@ rpm = 15</pre></div>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>افتح AI Studio</h3><p>اذهب إلى <a href="https://aistudio.google.com/apikey" rel="noopener">aistudio.google.com/apikey</a> وسجّل الدخول بحساب Google.</p></div></li><li><span class="n mono">2</span><div><h3>أنشئ المفتاح</h3><p>اضغط <b>Create API key</b>. اختر مشروع Google Cloud موجودًا أو اترك AI Studio ينشئ واحدًا.</p></div></li><li><span class="n mono">3</span><div><h3>اعرف حدودك</h3><p>افتح <a href="https://aistudio.google.com/rate-limit" rel="noopener">صفحة الحدود</a> في AI Studio لترى أرقامك لكل نموذج.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
 <p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c35" data-i18n="copy">نسخ</button></div><pre id="c35" dir="ltr">GEMINI_API_KEY=AIza_your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c39" data-i18n="copy">نسخ</button></div><pre id="c39" dir="ltr">GEMINI_API_KEY=AIza_your_key_here</pre></div>
 <p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c36" data-i18n="copy">نسخ</button></div><pre id="c36" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c40" data-i18n="copy">نسخ</button></div><pre id="c40" dir="ltr">[[providers]]
 name = &quot;gemini&quot;
 model = &quot;gemini-3.5-flash-lite&quot;
 daily_requests = 500   # use the number AI Studio shows you
 rpm = 15</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c37" data-i18n="copy">نسخ</button></div><pre id="c37" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c38" data-i18n="copy">نسخ</button></div><pre id="c38" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c41" data-i18n="copy">نسخ</button></div><pre id="c41" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c42" data-i18n="copy">نسخ</button></div><pre id="c42" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>إذا قال AI Studio إن الخدمة غير متاحة في بلدك، تجاوز Gemini. المزودون الآخرون يكفون للبداية.</p></div>
 </article>
       </div>

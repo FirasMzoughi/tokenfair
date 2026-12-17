@@ -47,16 +47,16 @@
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Sign in</h3><p>Open <a href="https://console.groq.com" rel="noopener">console.groq.com</a> and sign in with Google, GitHub or your email.</p></div></li><li><span class="n mono">2</span><div><h3>Create the key</h3><p>Open <a href="https://console.groq.com/keys" rel="noopener">API Keys</a> and press <b>Create API Key</b>. Name it <code>tokenfair</code>.</p></div></li><li><span class="n mono">3</span><div><h3>Copy it now</h3><p>Groq shows the key only once. Copy it before you close the window.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
 <p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c23" data-i18n="copy">Copy</button></div><pre id="c23" dir="ltr">GROQ_API_KEY=gsk_your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c27" data-i18n="copy">Copy</button></div><pre id="c27" dir="ltr">GROQ_API_KEY=gsk_your_key_here</pre></div>
 <p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c24" data-i18n="copy">Copy</button></div><pre id="c24" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c28" data-i18n="copy">Copy</button></div><pre id="c28" dir="ltr">[[providers]]
 name = &quot;groq&quot;
 model = &quot;openai/gpt-oss-120b&quot;
 daily_requests = 100
 rpm = 10</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c25" data-i18n="copy">Copy</button></div><pre id="c25" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c26" data-i18n="copy">Copy</button></div><pre id="c26" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c29" data-i18n="copy">Copy</button></div><pre id="c29" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c30" data-i18n="copy">Copy</button></div><pre id="c30" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
@@ -67,16 +67,16 @@ rpm = 10</pre></div>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>سجّل الدخول</h3><p>افتح <a href="https://console.groq.com" rel="noopener">console.groq.com</a> وسجّل الدخول بحساب Google أو GitHub أو بريدك.</p></div></li><li><span class="n mono">2</span><div><h3>أنشئ المفتاح</h3><p>افتح <a href="https://console.groq.com/keys" rel="noopener">API Keys</a> واضغط <b>Create API Key</b>. سمّه <code>tokenfair</code>.</p></div></li><li><span class="n mono">3</span><div><h3>انسخه فورًا</h3><p>يعرض Groq المفتاح مرة واحدة فقط. انسخه قبل أن تغلق النافذة.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
 <p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c27" data-i18n="copy">نسخ</button></div><pre id="c27" dir="ltr">GROQ_API_KEY=gsk_your_key_here</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c31" data-i18n="copy">نسخ</button></div><pre id="c31" dir="ltr">GROQ_API_KEY=gsk_your_key_here</pre></div>
 <p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c28" data-i18n="copy">نسخ</button></div><pre id="c28" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c32" data-i18n="copy">نسخ</button></div><pre id="c32" dir="ltr">[[providers]]
 name = &quot;groq&quot;
 model = &quot;openai/gpt-oss-120b&quot;
 daily_requests = 100
 rpm = 10</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c29" data-i18n="copy">نسخ</button></div><pre id="c29" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c30" data-i18n="copy">نسخ</button></div><pre id="c30" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c33" data-i18n="copy">نسخ</button></div><pre id="c33" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c34" data-i18n="copy">نسخ</button></div><pre id="c34" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 
 </article>
       </div>

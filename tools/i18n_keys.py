@@ -21,6 +21,7 @@ EXTRA = {
     "ad.none": "Nobody yet today.", "ad.tk": "tokens", "ad.all": "Show all", "ad.less": "Show fewer", "ad.upd": "Updated",
     "ad.th.user": "User", "ad.th.key": "Key", "ad.th.req": "Requests", "ad.th.tok": "Tokens",
     "ad.bad": "Wrong admin key.", "ad.offapi": "The admin API is off. Set server.admin_key in the config.",
+    "ad.route": "Route", "ad.f.style": "Reply style", "ad.f.cache": "Answer cache", "ad.f.mod": "Content filter", "ad.f.byok": "Own keys", "ad.on": "On", "ad.hits": "Answers reused", "ad.saved": "Answers saved", "ad.checked": "Messages checked", "ad.blocked": "Messages blocked", "ad.ownreq": "Requests with own keys",
     "st.full": "full", "st.renew": " · renews in 3h 12m",
     "dur.h": "h", "dur.m": "m",
     "lang.label": "Language",
@@ -39,6 +40,12 @@ EXTRA = {
     "gw.busy": "All free AI sources are busy right now. Please try again in {w}.",
     "gw.bad": "The request could not be read.",
     "gw.h1": "1 hour", "gw.hn": "{n} hours", "gw.m1": "1 minute", "gw.mn": "{n} minutes", "gw.and": " and ",
+    "gw.blocked": "This message can't be answered because it goes against this app's content rules.",
+    "gw.byok.off": "This app does not accept personal provider keys.",
+    "gw.byok.provider": "Say which provider your own key is for (X-Tokenfair-Provider), choosing one this app allows.",
+    "gw.byok.rejected": "The provider refused your own API key. Check that it is correct and still active.",
+    "gw.byok.limit": "Your own API key has reached its provider's limit. Please try again in {w}.",
+    "gw.byok.failed": "The provider of your own key did not answer. Please try again in a moment.",
 }
 
 

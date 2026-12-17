@@ -41,23 +41,23 @@
         <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
         <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
 <h2 id="never">What it never does</h2>
-<ul><li>No analytics, no tracking, no cookies, no calls home. The project counts downloads only from GitHub and Docker numbers.</li><li>It does not store prompts or replies.</li><li>It does not send your keys anywhere except to the provider they belong to.</li></ul>
+<ul><li>No analytics, no tracking, no cookies, no calls home. The project counts downloads only from GitHub and Docker numbers.</li><li>It does not store prompts or replies on disk. With <code>[cache]</code> on, answers to repeated questions stay in memory for <code>ttl_secs</code> and are gone on restart.</li><li>It never logs or keeps a user's own provider key.</li><li>It does not send your keys anywhere except to the provider they belong to.</li></ul>
 <h2 id="keeps">What it keeps, for one day</h2>
 <div class="doc-table"><table><thead><tr><th>Data</th><th>Why</th><th>How long</th></tr></thead><tbody><tr><td>Request and token counts per user id</td><td>To give each person their share</td><td>Until midnight UTC</td></tr><tr><td>The IP address of visitors who are not signed in</td><td>To give visitors a share</td><td>Until midnight UTC</td></tr><tr><td>Each provider's counts and last error</td><td>To pick a provider and show the dashboard</td><td>Until midnight UTC</td></tr></tbody></table></div>
 <p>All of it sits in one JSON file on the server of whoever runs Tokenfair.</p>
 <h2 id="sends">Where prompts go</h2>
-<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server.</p>
+<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server. With <code>[moderation]</code> on, each message is also sent to Groq to be checked.</p>
 <h2 id="browser">In your browser</h2>
 <p>This website keeps your chosen language in your browser. The playground keeps the key you paste only in the current tab, and the dashboard does the same with the admin key.</p>
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
 <h2 id="never">ما لا يفعله أبدًا</h2>
-<ul><li>لا إحصاءات ولا تتبع ولا ملفات تعريف ارتباط ولا اتصال بنا. يعدّ المشروع التحميلات من أرقام GitHub وDocker فقط.</li><li>لا يحفظ الطلبات ولا الردود.</li><li>لا يرسل مفاتيحك إلى أي مكان غير المزود صاحب المفتاح.</li></ul>
+<ul><li>لا إحصاءات ولا تتبع ولا ملفات تعريف ارتباط ولا اتصال بنا. يعدّ المشروع التحميلات من أرقام GitHub وDocker فقط.</li><li>لا يحفظ الطلبات ولا الردود على القرص. ومع تشغيل <code>[cache]</code> تبقى إجابات الأسئلة المتكررة في الذاكرة طوال <code>ttl_secs</code> وتزول عند إعادة التشغيل.</li><li>لا يسجّل مفتاح المستخدم الخاص ولا يحفظه أبدًا.</li><li>لا يرسل مفاتيحك إلى أي مكان غير المزود صاحب المفتاح.</li></ul>
 <h2 id="keeps">ما يحفظه ليوم واحد</h2>
 <div class="doc-table"><table><thead><tr><th>البيانات</th><th>لماذا</th><th>إلى متى</th></tr></thead><tbody><tr><td>عدد الطلبات والكلمات لكل معرّف مستخدم</td><td>ليأخذ كل شخص حصته</td><td>حتى منتصف الليل UTC</td></tr><tr><td>عنوان IP للزوار غير المسجلين</td><td>ليأخذ الزوار حصة</td><td>حتى منتصف الليل UTC</td></tr><tr><td>أرقام كل مزود وآخر خطأ له</td><td>لاختيار المزود وعرض لوحة التحكم</td><td>حتى منتصف الليل UTC</td></tr></tbody></table></div>
 <p>كل ذلك في ملف JSON واحد على خادم من يشغّل Tokenfair.</p>
 <h2 id="sends">أين تذهب الطلبات</h2>
-<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك.</p>
+<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك. ومع تشغيل <code>[moderation]</code> تُرسل كل رسالة أيضًا إلى Groq لفحصها.</p>
 <h2 id="browser">في متصفحك</h2>
 <p>يحفظ هذا الموقع اللغة التي اخترتها في متصفحك. وصفحة التجربة تحفظ المفتاح الذي تلصقه في التبويب الحالي فقط، ولوحة التحكم تفعل الشيء نفسه بمفتاح الإدارة.</p>
 </article>

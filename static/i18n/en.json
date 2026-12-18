@@ -183,6 +183,15 @@
 "ad.checked": "Messages checked",
 "ad.blocked": "Messages blocked",
 "ad.ownreq": "Requests with own keys",
+"ad.f.media": "Speech and images",
+"ad.f.alerts": "Quota alerts",
+"ad.kind.server": "Server key",
+"ad.kind.browser": "Browser key",
+"ad.kind.mobile": "Mobile key",
+"ad.warnat": "Warns at",
+"ad.test": "Send test alert",
+"ad.test.ok": "Test alert sent",
+"ad.test.fail": "Test alert failed",
 "dur.h": "h",
 "dur.m": "m",
 "lang.label": "Language",
@@ -215,5 +224,7 @@
 "gw.byok.provider": "Say which provider your own key is for (X-Tokenfair-Provider), choosing one this app allows.",
 "gw.byok.rejected": "The provider refused your own API key. Check that it is correct and still active.",
 "gw.byok.limit": "Your own API key has reached its provider's limit. Please try again in {w}.",
-"gw.byok.failed": "The provider of your own key did not answer. Please try again in a moment."
+"gw.byok.failed": "The provider of your own key did not answer. Please try again in a moment.",
+"gw.media.off": "Speech and images are not available in this app.",
+"gw.media.long": "This text is too long to read aloud in one go. Please send a shorter part."
 }

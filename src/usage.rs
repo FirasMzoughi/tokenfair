@@ -226,12 +226,12 @@ impl Usage {
         fresh
     }
 
-    /// Callers seen today, busiest first. The app-wide counter ("<key>|app")
-    /// shares the map but is not a caller, so it is left out.
+    /// Callers seen today, busiest first. The app-wide counter ("<key>|app") and the
+    /// speech-and-images counter ("<caller>#media") share the map but are not callers.
     pub fn top_users(&self, n: usize) -> (usize, Vec<(String, Counter)>) {
         let g = self.lock();
         let mut v: Vec<_> =
-            g.users.iter().filter(|(k, _)| !k.ends_with("|app")).map(|(k, c)| (k.clone(), *c)).collect();
+            g.users.iter().filter(|(k, _)| !k.ends_with("|app") && !k.ends_with("#media")).map(|(k, c)| (k.clone(), *c)).collect();
         v.sort_by(|a, b| b.1.tokens.cmp(&a.1.tokens).then(b.1.requests.cmp(&a.1.requests)));
         let total = v.len();
         v.truncate(n);

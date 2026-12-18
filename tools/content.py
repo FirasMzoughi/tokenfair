@@ -384,8 +384,8 @@ rpm = 15''',
     ar_extra=note("إذا قال AI Studio إن الخدمة غير متاحة في بلدك، تجاوز Gemini. المزودون الآخرون يكفون للبداية."))
 
 _key_page("cloudflare", "Cloudflare Workers AI", "03.3",
-    [("Card needed", "No, on the Workers Free plan"), ("Free limit", "10,000 neurons a day, about a few hundred to a few thousand short replies with a small Llama model"), ("Resets", "00:00 UTC"), ("You need", "An Account ID and an API token")],
-    [("بطاقة بنكية", "لا، في خطة Workers Free"), ("الحد المجاني", "10,000 وحدة (neuron) في اليوم، أي من بضع مئات إلى بضعة آلاف من الردود القصيرة بنموذج Llama صغير"), ("يتجدد", "منتصف الليل بتوقيت UTC"), ("تحتاج", "معرّف الحساب (Account ID) ورمز API")],
+    [("Card needed", "No, on the Workers Free plan"), ("Free limit", "10,000 neurons a day, about 280 short replies with Llama 3.1 8B"), ("Resets", "00:00 UTC"), ("You need", "An Account ID and an API token")],
+    [("بطاقة بنكية", "لا، في خطة Workers Free"), ("الحد المجاني", "10,000 وحدة (neuron) في اليوم، أي نحو 280 ردًا قصيرًا بنموذج Llama 3.1 8B"), ("يتجدد", "منتصف الليل بتوقيت UTC"), ("تحتاج", "معرّف الحساب (Account ID) ورمز API")],
     [("Create an account", f"<p>Sign up at {ext('https://dash.cloudflare.com/sign-up', 'dash.cloudflare.com')}. No domain is needed.</p>"),
      ("Copy your Account ID", "<p>In the dashboard, open <b>Workers &amp; Pages</b> (or <b>AI → Workers AI</b>). The Account ID is on the right side of the page. Copy it.</p>"),
      ("Make an API token", f"<p>Open {ext('https://dash.cloudflare.com/profile/api-tokens', 'My Profile → API Tokens')}, press <b>Create Token</b> and pick the <b>Workers AI</b> template. Create it and copy the token.</p>")],
@@ -396,11 +396,11 @@ _key_page("cloudflare", "Cloudflare Workers AI", "03.3",
     '''[[providers]]
 name = "cloudflare"
 model = "@cf/meta/llama-3.1-8b-instruct"
-daily_requests = 1000   # Tokenfair counts requests; Cloudflare counts neurons''',
+daily_requests = 280    # Tokenfair counts requests; Cloudflare counts neurons''',
     en_src=f"Source: {ext('https://developers.cloudflare.com/workers-ai/platform/pricing/', 'Workers AI pricing')}.",
     ar_src=f"المصدر: {ext('https://developers.cloudflare.com/workers-ai/platform/pricing/', 'صفحة أسعار Workers AI')}.",
-    en_extra=note("Neurons depend on the model and the reply length. Start with 1000 requests a day for a small model and watch the dashboard. If Cloudflare refuses early, lower the number."),
-    ar_extra=note("عدد الوحدات يتغير حسب النموذج وطول الرد. ابدأ بـ 1000 طلب في اليوم لنموذج صغير وراقب لوحة التحكم. إذا رفض Cloudflare مبكرًا، أنقص الرقم."))
+    en_extra=note("Neurons depend on the model and the reply length. Llama 3.1 8B costs 25,608 neurons per million input tokens and 75,147 per million output tokens, about 35 for a short reply, so 280 requests fit in a day. The 10,000 neurons are shared by everything on your account: lower the number if you also use Cloudflare for speech or images, or if Cloudflare refuses early."),
+    ar_extra=note("عدد الوحدات يتغير حسب النموذج وطول الرد. يكلّف Llama 3.1 8B نحو 25,608 وحدة لكل مليون رمز داخل و75,147 لكل مليون رمز خارج، أي نحو 35 وحدة للرد القصير، فيتسع اليوم لـ 280 طلبًا. الوحدات العشرة آلاف مشتركة بين كل ما في حسابك: أنقص الرقم إذا استعملت Cloudflare للصوت أو الصور أيضًا، أو إذا رفض Cloudflare مبكرًا."))
 
 _key_page("openrouter", "OpenRouter", "03.4",
     [("Card needed", "No"), ("Free limit", "50 requests a day and 20 a minute on free models. 1,000 a day once you have bought 10 credits in total."), ("Free model", "<code>openrouter/free</code> picks one of OpenRouter's free models for each request"), ("Key looks like", "<code>sk-or-...</code>")],
@@ -423,8 +423,8 @@ rpm = 20''',
     ar_extra=note("بعض النماذج المجانية تشغّلها شركات قد تحتفظ بالطلبات. إذا أرجع نموذج مجاني خطأً عن سياسة البيانات، راجع إعدادات الخصوصية في حسابك على OpenRouter."))
 
 _key_page("mistral", "Mistral", "03.5",
-    [("Card needed", "No"), ("Plan", "Experiment, free"), ("You need", "A verified phone number, one free plan per number"), ("Free limit", "Shown in Mistral's console after you subscribe"), ("Good to know", "Requests on this plan may be used to train Mistral's models")],
-    [("بطاقة بنكية", "لا"), ("الخطة", "Experiment، مجانية"), ("تحتاج", "رقم هاتف موثّق، وخطة مجانية واحدة لكل رقم"), ("الحد المجاني", "يظهر في لوحة Mistral بعد الاشتراك"), ("للعلم", "قد تُستعمل الطلبات في هذه الخطة لتدريب نماذج Mistral")],
+    [("Card needed", "No"), ("Plan", "Experiment, free"), ("You need", "A verified phone number, one free plan per number"), ("Free limit", "1 request a second, 500,000 tokens a minute, 1 billion tokens a month, no daily cap"), ("Good to know", "Requests on this plan may be used to train Mistral's models")],
+    [("بطاقة بنكية", "لا"), ("الخطة", "Experiment، مجانية"), ("تحتاج", "رقم هاتف موثّق، وخطة مجانية واحدة لكل رقم"), ("الحد المجاني", "طلب واحد في الثانية، 500,000 رمز في الدقيقة، مليار رمز في الشهر، بلا حد يومي"), ("للعلم", "قد تُستعمل الطلبات في هذه الخطة لتدريب نماذج Mistral")],
     [("Create an account", f"<p>Sign up at {ext('https://console.mistral.ai')}.</p>"),
      ("Choose Experiment", "<p>Open <b>Subscription</b> and press <b>Experiment for free</b>. Mistral asks you to verify a phone number, then to accept its terms. That step is yours to read and accept.</p>"),
      ("Create the key", "<p>Open <b>API Keys</b>, press <b>Create new key</b> and copy it.</p>")],
@@ -435,9 +435,9 @@ _key_page("mistral", "Mistral", "03.5",
     '''[[providers]]
 name = "mistral"
 model = "mistral-small-latest"
-# set daily_requests / rpm from your console's limits page''',
-    en_src=f"Source: {ext('https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan', 'Mistral help: the Experiment plan')}.",
-    ar_src=f"المصدر: {ext('https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan', 'مساعدة Mistral: خطة Experiment')}.")
+rpm = 60   # 1 request a second; your console's Limits page shows your own numbers''',
+    en_src=f"Sources: {ext('https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan', 'Mistral help: the Experiment plan')} and {ext('https://help.mistral.ai/en/articles/225174-what-are-the-limits-of-the-free-tier', 'the limits of the free tier')}.",
+    ar_src=f"المصادر: {ext('https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan', 'مساعدة Mistral: خطة Experiment')} و{ext('https://help.mistral.ai/en/articles/225174-what-are-the-limits-of-the-free-tier', 'حدود الخطة المجانية')}.")
 
 _key_page("ollama", "Ollama (local)", "03.6",
     [("Card needed", "No"), ("Free limit", "None. The model runs on your own server."), ("You need", "Enough memory: about 4 GB for a 3B model"), ("Key", "None")],
@@ -486,7 +486,7 @@ _prov_en = [
     ["<a href=\"/keys/gemini\">Gemini</a>", "Set per model in AI Studio", "Midnight Pacific", "No"],
     ["<a href=\"/keys/cloudflare\">Cloudflare</a>", "10,000 neurons a day", "00:00 UTC", "No"],
     ["<a href=\"/keys/openrouter\">OpenRouter</a>", "50 a day, 20 a minute", "Daily", "No"],
-    ["<a href=\"/keys/mistral\">Mistral</a>", "Shown in your console", "Per your plan", "No, phone number"],
+    ["<a href=\"/keys/mistral\">Mistral</a>", "1 a second, 1 billion tokens a month", "Monthly", "No, phone number"],
     ["<a href=\"/keys/ollama\">Ollama</a>", "No limit, your hardware", "Never", "No"],
 ]
 _prov_ar = [
@@ -494,7 +494,7 @@ _prov_ar = [
     ["<a href=\"/keys/gemini\">Gemini</a>", "يحدده AI Studio لكل نموذج", "منتصف الليل بتوقيت المحيط الهادئ", "لا"],
     ["<a href=\"/keys/cloudflare\">Cloudflare</a>", "10,000 وحدة في اليوم", "منتصف الليل UTC", "لا"],
     ["<a href=\"/keys/openrouter\">OpenRouter</a>", "50 في اليوم و20 في الدقيقة", "يوميًا", "لا"],
-    ["<a href=\"/keys/mistral\">Mistral</a>", "يظهر في لوحتك", "حسب خطتك", "لا، رقم هاتف"],
+    ["<a href=\"/keys/mistral\">Mistral</a>", "طلب في الثانية، مليار رمز في الشهر", "شهريًا", "لا، رقم هاتف"],
     ["<a href=\"/keys/ollama\">Ollama</a>", "بلا حد، حسب جهازك", "لا يتجدد", "لا"],
 ]
 _any = '''[[providers]]

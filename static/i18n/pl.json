@@ -215,5 +215,16 @@
 "ad.saved": "Zapisane odpowiedzi",
 "ad.checked": "Sprawdzone wiadomości",
 "ad.blocked": "Zablokowane wiadomości",
-"ad.ownreq": "Żądania z własnymi kluczami"
+"ad.ownreq": "Żądania z własnymi kluczami",
+"ad.f.media": "Mowa i obrazy",
+"ad.f.alerts": "Alerty limitu",
+"ad.kind.server": "Klucz serwera",
+"ad.kind.browser": "Klucz przeglądarki",
+"ad.kind.mobile": "Klucz mobilny",
+"ad.warnat": "Ostrzega przy",
+"ad.test": "Wyślij alert testowy",
+"ad.test.ok": "Alert testowy wysłany",
+"ad.test.fail": "Alert testowy nie powiódł się",
+"gw.media.off": "Mowa i obrazy nie są dostępne w tej aplikacji.",
+"gw.media.long": "Ten tekst jest za długi, aby przeczytać go na głos za jednym razem. Wyślij krótszy fragment."
 }

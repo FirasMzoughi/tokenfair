@@ -41,8 +41,8 @@
         <p class="doc-note" data-doc-note hidden data-i18n="doc.note">This guide is in English and Arabic for now. The page around it is in your language.</p>
         <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
 <h2 id="free">What is free</h2>
-<dl class="doc-facts"><div><dt>Card needed</dt><dd>No</dd></div><div><dt>Plan</dt><dd>Experiment, free</dd></div><div><dt>You need</dt><dd>A verified phone number, one free plan per number</dd></div><div><dt>Free limit</dt><dd>Shown in Mistral's console after you subscribe</dd></div><div><dt>Good to know</dt><dd>Requests on this plan may be used to train Mistral's models</dd></div></dl>
-<p class="checked mono">Checked on 14 December 2026. Source: <a href="https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan" rel="noopener">Mistral help: the Experiment plan</a>.</p>
+<dl class="doc-facts"><div><dt>Card needed</dt><dd>No</dd></div><div><dt>Plan</dt><dd>Experiment, free</dd></div><div><dt>You need</dt><dd>A verified phone number, one free plan per number</dd></div><div><dt>Free limit</dt><dd>1 request a second, 500,000 tokens a minute, 1 billion tokens a month, no daily cap</dd></div><div><dt>Good to know</dt><dd>Requests on this plan may be used to train Mistral's models</dd></div></dl>
+<p class="checked mono">Checked on 14 December 2026. Sources: <a href="https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan" rel="noopener">Mistral help: the Experiment plan</a> and <a href="https://help.mistral.ai/en/articles/225174-what-are-the-limits-of-the-free-tier" rel="noopener">the limits of the free tier</a>.</p>
 <h2 id="steps">Get the key</h2>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Create an account</h3><p>Sign up at <a href="https://console.mistral.ai" rel="noopener">console.mistral.ai</a>.</p></div></li><li><span class="n mono">2</span><div><h3>Choose Experiment</h3><p>Open <b>Subscription</b> and press <b>Experiment for free</b>. Mistral asks you to verify a phone number, then to accept its terms. That step is yours to read and accept.</p></div></li><li><span class="n mono">3</span><div><h3>Create the key</h3><p>Open <b>API Keys</b>, press <b>Create new key</b> and copy it.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
@@ -52,7 +52,7 @@
 <div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c60" data-i18n="copy">Copy</button></div><pre id="c60" dir="ltr">[[providers]]
 name = &quot;mistral&quot;
 model = &quot;mistral-small-latest&quot;
-# set daily_requests / rpm from your console&#x27;s limits page</pre></div>
+rpm = 60   # 1 request a second; your console&#x27;s Limits page shows your own numbers</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
 <div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c61" data-i18n="copy">Copy</button></div><pre id="c61" dir="ltr">docker compose up -d</pre></div>
 <div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c62" data-i18n="copy">Copy</button></div><pre id="c62" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
@@ -60,8 +60,8 @@ model = &quot;mistral-small-latest&quot;
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
 <h2 id="free">ما المجاني فيه</h2>
-<dl class="doc-facts"><div><dt>بطاقة بنكية</dt><dd>لا</dd></div><div><dt>الخطة</dt><dd>Experiment، مجانية</dd></div><div><dt>تحتاج</dt><dd>رقم هاتف موثّق، وخطة مجانية واحدة لكل رقم</dd></div><div><dt>الحد المجاني</dt><dd>يظهر في لوحة Mistral بعد الاشتراك</dd></div><div><dt>للعلم</dt><dd>قد تُستعمل الطلبات في هذه الخطة لتدريب نماذج Mistral</dd></div></dl>
-<p class="checked">تحققت منه في 14 ديسمبر 2026. المصدر: <a href="https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan" rel="noopener">مساعدة Mistral: خطة Experiment</a>.</p>
+<dl class="doc-facts"><div><dt>بطاقة بنكية</dt><dd>لا</dd></div><div><dt>الخطة</dt><dd>Experiment، مجانية</dd></div><div><dt>تحتاج</dt><dd>رقم هاتف موثّق، وخطة مجانية واحدة لكل رقم</dd></div><div><dt>الحد المجاني</dt><dd>طلب واحد في الثانية، 500,000 رمز في الدقيقة، مليار رمز في الشهر، بلا حد يومي</dd></div><div><dt>للعلم</dt><dd>قد تُستعمل الطلبات في هذه الخطة لتدريب نماذج Mistral</dd></div></dl>
+<p class="checked">تحققت منه في 14 ديسمبر 2026. المصادر: <a href="https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan" rel="noopener">مساعدة Mistral: خطة Experiment</a> و<a href="https://help.mistral.ai/en/articles/225174-what-are-the-limits-of-the-free-tier" rel="noopener">حدود الخطة المجانية</a>.</p>
 <h2 id="steps">احصل على المفتاح</h2>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>أنشئ حسابًا</h3><p>سجّل في <a href="https://console.mistral.ai" rel="noopener">console.mistral.ai</a>.</p></div></li><li><span class="n mono">2</span><div><h3>اختر Experiment</h3><p>افتح <b>Subscription</b> واضغط <b>Experiment for free</b>. يطلب Mistral توثيق رقم هاتف ثم الموافقة على شروطه، وهذه خطوة تقرؤها وتوافق عليها أنت.</p></div></li><li><span class="n mono">3</span><div><h3>أنشئ المفتاح</h3><p>افتح <b>API Keys</b>، اضغط <b>Create new key</b> وانسخه.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
@@ -71,7 +71,7 @@ model = &quot;mistral-small-latest&quot;
 <div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c64" data-i18n="copy">نسخ</button></div><pre id="c64" dir="ltr">[[providers]]
 name = &quot;mistral&quot;
 model = &quot;mistral-small-latest&quot;
-# set daily_requests / rpm from your console&#x27;s limits page</pre></div>
+rpm = 60   # 1 request a second; your console&#x27;s Limits page shows your own numbers</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
 <div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c65" data-i18n="copy">نسخ</button></div><pre id="c65" dir="ltr">docker compose up -d</pre></div>
 <div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c66" data-i18n="copy">نسخ</button></div><pre id="c66" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>

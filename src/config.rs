@@ -28,6 +28,107 @@ pub struct Config {
     pub moderation: Moderation,
     #[serde(default)]
     pub byok: Byok,
+    #[serde(default)]
+    pub media: Media,
+}
+
+/// Speech to text, text to speech and images, through their own free providers.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Media {
+    pub enabled: bool,
+    /// Largest audio file accepted by `/v1/audio/transcriptions`.
+    pub max_upload_bytes: usize,
+    /// Speech and image requests each user may make a day, all kinds together.
+    /// They also count in the user's normal daily share. Empty = no extra cap.
+    pub user_daily_requests: Option<u64>,
+    pub providers: Vec<MediaProvider>,
+}
+
+impl Default for Media {
+    fn default() -> Self {
+        Self { enabled: false, max_upload_bytes: 25 * 1024 * 1024, user_daily_requests: None, providers: Vec::new() }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MediaKind {
+    /// Audio in, text out (`/v1/audio/transcriptions`).
+    Transcription,
+    /// Text in, audio out (`/v1/audio/speech`).
+    Speech,
+    /// Prompt in, picture out (`/v1/images/generations`).
+    Image,
+}
+
+impl MediaKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            MediaKind::Transcription => "transcription",
+            MediaKind::Speech => "speech",
+            MediaKind::Image => "image",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum MediaApi {
+    /// OpenAI-shaped endpoints under `base_url` (Groq and most others).
+    #[default]
+    Openai,
+    /// Cloudflare Workers AI: `POST {base_url}/run/{model}`.
+    Cloudflare,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MediaProvider {
+    pub name: String,
+    pub kind: MediaKind,
+    #[serde(default)]
+    pub api: MediaApi,
+    pub base_url: String,
+    #[serde(default)]
+    pub api_key: Option<String>,
+    pub model: String,
+    #[serde(default)]
+    pub daily_requests: Option<u64>,
+    /// Speech: characters read aloud a day are counted as tokens (about 4 characters each).
+    #[serde(default)]
+    pub daily_tokens: Option<u64>,
+    #[serde(default)]
+    pub rpm: Option<u32>,
+    /// Speech: longer texts skip this provider.
+    #[serde(default)]
+    pub max_input_chars: Option<usize>,
+    /// Speech: the voice used when the app asks for none, or for one not in `voices`.
+    #[serde(default)]
+    pub voice: Option<String>,
+    #[serde(default)]
+    pub voices: Vec<String>,
+    /// Speech: the only audio format this provider makes (e.g. "wav").
+    #[serde(default)]
+    pub response_format: Option<String>,
+    /// Speech: "ar" = used only for text written mostly in Arabic; any other code =
+    /// never used for Arabic text. Empty = any language.
+    #[serde(default)]
+    pub lang: Option<String>,
+    /// Images on Cloudflare: diffusion steps (more is slower and costs more neurons).
+    #[serde(default)]
+    pub steps: Option<u32>,
+    #[serde(default)]
+    pub headers: HashMap<String, String>,
+    #[serde(default = "yes")]
+    pub enabled: bool,
+}
+
+impl MediaProvider {
+    /// Name of its daily counter, kept apart from the chat providers'.
+    pub fn counter(&self) -> String {
+        format!("media:{}", self.name)
+    }
 }
 
 /// Answers kept in memory, so the same question asked again costs no provider quota.
@@ -160,13 +261,25 @@ impl Default for Auth {
 pub struct Alerts {
     pub telegram_bot_token: Option<String>,
     pub telegram_chat_id: Option<String>,
+    /// A Discord, Slack or ntfy webhook, or any URL that takes a JSON POST.
+    pub webhook_url: Option<String>,
     /// Alert when a provider passes this share of its daily quota.
     pub threshold_percent: u8,
 }
 
 impl Default for Alerts {
     fn default() -> Self {
-        Self { telegram_bot_token: None, telegram_chat_id: None, threshold_percent: 80 }
+        Self { telegram_bot_token: None, telegram_chat_id: None, webhook_url: None, threshold_percent: 80 }
+    }
+}
+
+impl Alerts {
+    pub fn telegram_on(&self) -> bool {
+        self.telegram_bot_token.is_some() && self.telegram_chat_id.is_some()
+    }
+
+    pub fn any_on(&self) -> bool {
+        self.telegram_on() || self.webhook_url.is_some()
     }
 }
 
@@ -198,6 +311,24 @@ pub enum KeyKind {
     Server,
     /// Publishable key for the browser. Works only from `allowed_origins`.
     Browser,
+    /// Key built into a phone or desktop app (Flutter, React Native, Swift, Kotlin).
+    /// Such apps send no `Origin`, so none is required; requests from web pages are refused.
+    Mobile,
+}
+
+impl KeyKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            KeyKind::Server => "server",
+            KeyKind::Browser => "browser",
+            KeyKind::Mobile => "mobile",
+        }
+    }
+
+    /// Keys that ship inside an app, so anyone can read them: no trusted user id.
+    pub fn public(self) -> bool {
+        matches!(self, KeyKind::Browser | KeyKind::Mobile)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
@@ -219,7 +350,7 @@ pub struct Key {
     pub kind: KeyKind,
     #[serde(default)]
     pub allowed_origins: Vec<String>,
-    /// Browser keys: refuse visitors who are not signed in.
+    /// Browser and mobile keys: refuse people who are not signed in.
     #[serde(default)]
     pub require_login: bool,
     #[serde(default)]
@@ -257,6 +388,9 @@ pub struct Key {
     /// Allow or refuse personal provider keys for this app. Default: follow `[byok]`.
     #[serde(default)]
     pub byok: Option<bool>,
+    /// Allow or refuse speech and images for this app. Default: follow `[media]`.
+    #[serde(default)]
+    pub media: Option<bool>,
 }
 
 impl Key {
@@ -327,6 +461,10 @@ impl Config {
         k.byok.unwrap_or(self.byok.enabled)
     }
 
+    pub fn media_on(&self, k: &Key) -> bool {
+        k.media.unwrap_or(self.media.enabled)
+    }
+
     pub fn from_toml(raw: &str) -> Result<Self, String> {
         let text = expand_env(raw, |k| std::env::var(k).ok());
         let mut cfg: Config = toml::from_str(&text).map_err(|e| format!("config: {e}"))?;
@@ -355,11 +493,16 @@ impl Config {
         if let Some(u) = &mut self.auth.supabase_url {
             *u = u.trim_end_matches('/').to_string();
         }
-        for v in [&mut self.alerts.telegram_bot_token, &mut self.alerts.telegram_chat_id] {
+        for v in [&mut self.alerts.telegram_bot_token, &mut self.alerts.telegram_chat_id, &mut self.alerts.webhook_url] {
             if blank(v) {
                 *v = None;
             }
         }
+        if let Some(u) = &self.alerts.webhook_url
+            && !(u.starts_with("https://") || u.starts_with("http://")) {
+            return Err("alerts.webhook_url must start with https:// or http://".into());
+        }
+        self.alerts.threshold_percent = self.alerts.threshold_percent.clamp(1, 100);
 
         // Providers the owner did not switch off; a personal key may use them even
         // when the owner's own key is empty.
@@ -457,6 +600,36 @@ impl Config {
         } else {
             self.byok.providers.retain(|n| switched_on.contains(n));
         }
+
+        let mut media_names = HashSet::new();
+        for p in &mut self.media.providers {
+            if !media_names.insert(p.name.clone()) {
+                return Err(format!("media provider '{}' is defined twice", p.name));
+            }
+            p.base_url = p.base_url.trim_end_matches('/').to_string();
+            if !(p.base_url.starts_with("http://") || p.base_url.starts_with("https://")) {
+                return Err(format!("media provider '{}': base_url must start with http:// or https://", p.name));
+            }
+            if p.api_key.is_some() && blank(&p.api_key) {
+                if p.enabled && self.media.enabled {
+                    eprintln!("[tokenfair] media provider '{}' skipped: its API key is empty", p.name);
+                }
+                p.enabled = false;
+            }
+            for v in [&mut p.voice, &mut p.response_format, &mut p.lang] {
+                if blank(v) {
+                    *v = None;
+                }
+            }
+            p.steps = p.steps.map(|s| s.clamp(1, 8));
+            if p.api == MediaApi::Cloudflare && p.kind == MediaKind::Speech {
+                return Err(format!(
+                    "media provider '{}': text to speech through Cloudflare is not supported; use api = \"openai\"",
+                    p.name
+                ));
+            }
+        }
+        self.media.max_upload_bytes = self.media.max_upload_bytes.max(1024);
 
         if self.keys.is_empty() {
             eprintln!("[tokenfair] warning: no [[keys]] configured; every request will be refused");

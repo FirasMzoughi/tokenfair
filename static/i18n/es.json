@@ -215,5 +215,16 @@
 "ad.saved": "Respuestas guardadas",
 "ad.checked": "Mensajes revisados",
 "ad.blocked": "Mensajes bloqueados",
-"ad.ownreq": "Solicitudes con claves propias"
+"ad.ownreq": "Solicitudes con claves propias",
+"ad.f.media": "Voz e imágenes",
+"ad.f.alerts": "Avisos de cuota",
+"ad.kind.server": "Clave de servidor",
+"ad.kind.browser": "Clave de navegador",
+"ad.kind.mobile": "Clave móvil",
+"ad.warnat": "Avisa al",
+"ad.test": "Enviar aviso de prueba",
+"ad.test.ok": "Aviso de prueba enviado",
+"ad.test.fail": "Falló el aviso de prueba",
+"gw.media.off": "La voz y las imágenes no están disponibles en esta app.",
+"gw.media.long": "Este texto es demasiado largo para leerlo en voz alta de una vez. Envía una parte más corta."
 }

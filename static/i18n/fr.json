@@ -215,5 +215,16 @@
 "ad.saved": "Réponses enregistrées",
 "ad.checked": "Messages vérifiés",
 "ad.blocked": "Messages bloqués",
-"ad.ownreq": "Requêtes avec clés personnelles"
+"ad.ownreq": "Requêtes avec clés personnelles",
+"ad.f.media": "Voix et images",
+"ad.f.alerts": "Alertes de quota",
+"ad.kind.server": "Clé serveur",
+"ad.kind.browser": "Clé navigateur",
+"ad.kind.mobile": "Clé mobile",
+"ad.warnat": "Alerte à",
+"ad.test": "Envoyer une alerte de test",
+"ad.test.ok": "Alerte de test envoyée",
+"ad.test.fail": "Échec de l'alerte de test",
+"gw.media.off": "La voix et les images ne sont pas disponibles dans cette application.",
+"gw.media.long": "Ce texte est trop long pour être lu à voix haute en une fois. Envoyez une partie plus courte."
 }

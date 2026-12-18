@@ -215,5 +215,16 @@
 "ad.saved": "Jawaban tersimpan",
 "ad.checked": "Pesan diperiksa",
 "ad.blocked": "Pesan diblokir",
-"ad.ownreq": "Permintaan dengan kunci sendiri"
+"ad.ownreq": "Permintaan dengan kunci sendiri",
+"ad.f.media": "Suara dan gambar",
+"ad.f.alerts": "Peringatan kuota",
+"ad.kind.server": "Kunci server",
+"ad.kind.browser": "Kunci browser",
+"ad.kind.mobile": "Kunci seluler",
+"ad.warnat": "Memperingatkan pada",
+"ad.test": "Kirim peringatan uji",
+"ad.test.ok": "Peringatan uji terkirim",
+"ad.test.fail": "Peringatan uji gagal",
+"gw.media.off": "Suara dan gambar tidak tersedia di aplikasi ini.",
+"gw.media.long": "Teks ini terlalu panjang untuk dibacakan sekaligus. Silakan kirim bagian yang lebih pendek."
 }

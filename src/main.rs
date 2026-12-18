@@ -6,7 +6,8 @@ fn usage_text() -> &'static str {
     "tokenfair — a tiny gateway that pools free LLM APIs with a fair daily share per user\n\n\
      USAGE:\n  tokenfair [CONFIG]          start the gateway (default: $TOKENFAIR_CONFIG or tokenfair.toml)\n  \
      tokenfair check [CONFIG]    validate the config and exit\n  \
-     tokenfair keygen [server|browser]  print a new random key\n  tokenfair --version\n"
+     tokenfair alert-test [CONFIG]  send a test message to each alert channel\n  \
+     tokenfair keygen [server|browser|mobile]  print a new random key\n  tokenfair --version\n"
 }
 
 fn random_key(kind: &str) -> String {
@@ -19,7 +20,11 @@ fn random_key(kind: &str) -> String {
         eprintln!("cannot read /dev/urandom");
         std::process::exit(1);
     }
-    let prefix = if kind == "browser" { "tf_pk_" } else { "tf_sk_" };
+    let prefix = match kind {
+        "browser" => "tf_pk_",
+        "mobile" => "tf_mk_",
+        _ => "tf_sk_",
+    };
     let hex: String = buf.iter().map(|b| format!("{b:02x}")).collect();
     format!("{prefix}{hex}")
 }
@@ -52,6 +57,8 @@ async fn main() {
                         (c.style.system_prompt.is_some(), "style prompt"),
                         (c.moderation.enabled, "content filter"),
                         (c.byok.enabled, "own provider keys"),
+                        (c.media.enabled, "speech and images"),
+                        (c.alerts.any_on(), "quota alerts"),
                     ]
                     .into_iter()
                     .filter_map(|(on, name)| on.then_some(name))
@@ -64,6 +71,36 @@ async fn main() {
                     eprintln!("{e}");
                     std::process::exit(1);
                 }
+            }
+            return;
+        }
+        Some("alert-test") => {
+            let path = args.get(1).cloned().unwrap_or(default_path);
+            let cfg = match Config::load(&path) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            };
+            let st = AppState::new(cfg);
+            let results = tokenfair::alerts::test(&st).await;
+            if results.is_empty() {
+                eprintln!("no alert channel is set: add alerts.telegram_bot_token and telegram_chat_id, or alerts.webhook_url");
+                std::process::exit(1);
+            }
+            let mut failed = false;
+            for (name, r) in results {
+                match r {
+                    Ok(()) => println!("{name}: sent"),
+                    Err(e) => {
+                        failed = true;
+                        println!("{name}: failed ({e})");
+                    }
+                }
+            }
+            if failed {
+                std::process::exit(1);
             }
             return;
         }

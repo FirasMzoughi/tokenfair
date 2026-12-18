@@ -215,5 +215,16 @@
 "ad.saved": "已保存的回答",
 "ad.checked": "已检查的消息",
 "ad.blocked": "已拦截的消息",
-"ad.ownreq": "使用自带密钥的请求"
+"ad.ownreq": "使用自带密钥的请求",
+"ad.f.media": "语音与图片",
+"ad.f.alerts": "额度提醒",
+"ad.kind.server": "服务器密钥",
+"ad.kind.browser": "浏览器密钥",
+"ad.kind.mobile": "移动端密钥",
+"ad.warnat": "提醒阈值",
+"ad.test": "发送测试提醒",
+"ad.test.ok": "测试提醒已发送",
+"ad.test.fail": "测试提醒发送失败",
+"gw.media.off": "此应用不提供语音和图片功能。",
+"gw.media.long": "这段文字太长，无法一次朗读。请发送较短的部分。"
 }

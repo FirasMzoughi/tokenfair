@@ -215,5 +215,16 @@
 "ad.saved": "Kaydedilen yanıtlar",
 "ad.checked": "Kontrol edilen mesajlar",
 "ad.blocked": "Engellenen mesajlar",
-"ad.ownreq": "Kişisel anahtarlı istekler"
+"ad.ownreq": "Kişisel anahtarlı istekler",
+"ad.f.media": "Ses ve görseller",
+"ad.f.alerts": "Kota uyarıları",
+"ad.kind.server": "Sunucu anahtarı",
+"ad.kind.browser": "Tarayıcı anahtarı",
+"ad.kind.mobile": "Mobil anahtar",
+"ad.warnat": "Uyarı eşiği",
+"ad.test": "Test uyarısı gönder",
+"ad.test.ok": "Test uyarısı gönderildi",
+"ad.test.fail": "Test uyarısı gönderilemedi",
+"gw.media.off": "Ses ve görseller bu uygulamada kullanılamıyor.",
+"gw.media.long": "Bu metin tek seferde sesli okunamayacak kadar uzun. Lütfen daha kısa bir bölüm gönderin."
 }

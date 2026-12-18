@@ -215,5 +215,16 @@
 "ad.saved": "Opgeslagen antwoorden",
 "ad.checked": "Gecontroleerde berichten",
 "ad.blocked": "Geblokkeerde berichten",
-"ad.ownreq": "Verzoeken met eigen sleutels"
+"ad.ownreq": "Verzoeken met eigen sleutels",
+"ad.f.media": "Spraak en afbeeldingen",
+"ad.f.alerts": "Quotumwaarschuwingen",
+"ad.kind.server": "Serversleutel",
+"ad.kind.browser": "Browsersleutel",
+"ad.kind.mobile": "Mobiele sleutel",
+"ad.warnat": "Waarschuwt bij",
+"ad.test": "Testwaarschuwing sturen",
+"ad.test.ok": "Testwaarschuwing verstuurd",
+"ad.test.fail": "Testwaarschuwing mislukt",
+"gw.media.off": "Spraak en afbeeldingen zijn niet beschikbaar in deze app.",
+"gw.media.long": "Deze tekst is te lang om in één keer voor te lezen. Stuur een korter stuk."
 }

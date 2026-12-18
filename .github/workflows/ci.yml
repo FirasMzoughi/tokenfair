@@ -13,3 +13,23 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --release --locked
       - run: ls -l target/release/tokenfair
+  sdk-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: sdk/js
+  sdk-dart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: sdk/dart
+      - run: dart analyze
+        working-directory: sdk/dart
+      - run: dart test
+        working-directory: sdk/dart

@@ -44,19 +44,19 @@
 <dl class="doc-facts"><div><dt>Card needed</dt><dd>No</dd></div><div><dt>Free limit</dt><dd>None. The model runs on your own server.</dd></div><div><dt>You need</dt><dd>Enough memory: about 4 GB for a 3B model</dd></div><div><dt>Key</dt><dd>None</dd></div></dl>
 <p class="checked mono">Checked on 14 December 2026. Ollama is open source and runs offline.</p>
 <h2 id="steps">Get the key</h2>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Start Ollama</h3><p>It is already in <code>docker-compose.yml</code>, turned off. Start it:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c67" data-i18n="copy">Copy</button></div><pre id="c67" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>Download a model</h3><p>A small model answers in a few seconds on a 4-core Arm server:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c68" data-i18n="copy">Copy</button></div><pre id="c68" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>Turn it on</h3><p>In <code>tokenfair.toml</code>, change <code>enabled = false</code> to <code>true</code> under <code>ollama</code>. It is last in the default route, so it answers when every free provider is out.</p></div></li></ol>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Start Ollama</h3><p>It is already in <code>docker-compose.yml</code>, turned off. Start it:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c79" data-i18n="copy">Copy</button></div><pre id="c79" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>Download a model</h3><p>A small model answers in a few seconds on a 4-core Arm server:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c80" data-i18n="copy">Copy</button></div><pre id="c80" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>Turn it on</h3><p>In <code>tokenfair.toml</code>, change <code>enabled = false</code> to <code>true</code> under <code>ollama</code>. It is last in the default route, so it answers when every free provider is out.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
 <p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c71" data-i18n="copy">Copy</button></div><pre id="c71" dir="ltr"># Ollama needs no key</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c83" data-i18n="copy">Copy</button></div><pre id="c83" dir="ltr"># Ollama needs no key</pre></div>
 <p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c72" data-i18n="copy">Copy</button></div><pre id="c72" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c84" data-i18n="copy">Copy</button></div><pre id="c84" dir="ltr">[[providers]]
 name = &quot;ollama&quot;
 base_url = &quot;http://ollama:11434/v1&quot;
 model = &quot;llama3.2&quot;
 enabled = true</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c73" data-i18n="copy">Copy</button></div><pre id="c73" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c74" data-i18n="copy">Copy</button></div><pre id="c74" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c85" data-i18n="copy">Copy</button></div><pre id="c85" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c86" data-i18n="copy">Copy</button></div><pre id="c86" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
@@ -64,19 +64,19 @@ enabled = true</pre></div>
 <dl class="doc-facts"><div><dt>بطاقة بنكية</dt><dd>لا</dd></div><div><dt>الحد المجاني</dt><dd>لا حد. النموذج يعمل على خادمك.</dd></div><div><dt>تحتاج</dt><dd>ذاكرة كافية: نحو 4 GB لنموذج بحجم 3B</dd></div><div><dt>المفتاح</dt><dd>لا يوجد</dd></div></dl>
 <p class="checked">تحققت منه في 14 ديسمبر 2026. Ollama مفتوح المصدر ويعمل دون إنترنت.</p>
 <h2 id="steps">احصل على المفتاح</h2>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>شغّل Ollama</h3><p>هو موجود في <code>docker-compose.yml</code> لكنه متوقف. شغّله:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c69" data-i18n="copy">نسخ</button></div><pre id="c69" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>نزّل نموذجًا</h3><p>النموذج الصغير يجيب في ثوانٍ على خادم Arm بأربع أنوية:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c70" data-i18n="copy">نسخ</button></div><pre id="c70" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>فعّله</h3><p>في <code>tokenfair.toml</code>، غيّر <code>enabled = false</code> إلى <code>true</code> تحت <code>ollama</code>. هو آخر المسار الافتراضي، فيجيب حين تنفد حصص كل المزودين المجانيين.</p></div></li></ol>
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>شغّل Ollama</h3><p>هو موجود في <code>docker-compose.yml</code> لكنه متوقف. شغّله:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c81" data-i18n="copy">نسخ</button></div><pre id="c81" dir="ltr">docker compose --profile ollama up -d</pre></div></div></li><li><span class="n mono">2</span><div><h3>نزّل نموذجًا</h3><p>النموذج الصغير يجيب في ثوانٍ على خادم Arm بأربع أنوية:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c82" data-i18n="copy">نسخ</button></div><pre id="c82" dir="ltr">docker compose exec ollama ollama pull llama3.2</pre></div></div></li><li><span class="n mono">3</span><div><h3>فعّله</h3><p>في <code>tokenfair.toml</code>، غيّر <code>enabled = false</code> إلى <code>true</code> تحت <code>ollama</code>. هو آخر المسار الافتراضي، فيجيب حين تنفد حصص كل المزودين المجانيين.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
 <p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c75" data-i18n="copy">نسخ</button></div><pre id="c75" dir="ltr"># Ollama needs no key</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c87" data-i18n="copy">نسخ</button></div><pre id="c87" dir="ltr"># Ollama needs no key</pre></div>
 <p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c76" data-i18n="copy">نسخ</button></div><pre id="c76" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c88" data-i18n="copy">نسخ</button></div><pre id="c88" dir="ltr">[[providers]]
 name = &quot;ollama&quot;
 base_url = &quot;http://ollama:11434/v1&quot;
 model = &quot;llama3.2&quot;
 enabled = true</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c77" data-i18n="copy">نسخ</button></div><pre id="c77" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c78" data-i18n="copy">نسخ</button></div><pre id="c78" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c89" data-i18n="copy">نسخ</button></div><pre id="c89" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c90" data-i18n="copy">نسخ</button></div><pre id="c90" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 
 </article>
       </div>

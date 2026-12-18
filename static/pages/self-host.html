@@ -42,14 +42,14 @@
         <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
 <h2 id="server">1. Get a server</h2>
 <p>Any Linux server with 1 GB of memory works; Tokenfair itself uses about 6 MB. Oracle Cloud's <a href="https://www.oracle.com/cloud/free/" rel="noopener">Always Free tier</a> includes Arm servers at no cost. Check the allowance on that page when you sign up, and if Oracle asks for a card, that is between you and Oracle.</p>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Create the instance</h3><p>In Oracle Cloud, open <b>Compute → Instances → Create instance</b>. Pick <b>Ubuntu</b> and the <b>Ampere</b> (Arm) shape marked Always Free. Add your SSH key.</p></div></li><li><span class="n mono">2</span><div><h3>Open ports 80 and 443</h3><p>In the instance's <b>Virtual Cloud Network → Security List</b>, add ingress rules for TCP 80 and 443 from <code>0.0.0.0/0</code>. Oracle's Ubuntu images also block them inside the server:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c81" data-i18n="copy">Copy</button></div><pre id="c81" dir="ltr">sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Create the instance</h3><p>In Oracle Cloud, open <b>Compute → Instances → Create instance</b>. Pick <b>Ubuntu</b> and the <b>Ampere</b> (Arm) shape marked Always Free. Add your SSH key.</p></div></li><li><span class="n mono">2</span><div><h3>Open ports 80 and 443</h3><p>In the instance's <b>Virtual Cloud Network → Security List</b>, add ingress rules for TCP 80 and 443 from <code>0.0.0.0/0</code>. Oracle's Ubuntu images also block them inside the server:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c93" data-i18n="copy">Copy</button></div><pre id="c93" dir="ltr">sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save</pre></div></div></li><li><span class="n mono">3</span><div><h3>Connect</h3><p>Connect with <code>ssh ubuntu@YOUR_IP</code>.</p></div></li></ol>
 <h2 id="install">2. Install</h2>
 <p>Install Docker, then run the installer. It creates <code>.env</code> with new Tokenfair keys, asks for your domain, and starts Tokenfair with Caddy for HTTPS.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c82" data-i18n="copy">Copy</button></div><pre id="c82" dir="ltr">curl -fsSL https://get.docker.com | sudo sh
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c94" data-i18n="copy">Copy</button></div><pre id="c94" dir="ltr">curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker $USER &amp;&amp; newgrp docker</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c83" data-i18n="copy">Copy</button></div><pre id="c83" dir="ltr">git clone https://github.com/FirasMzoughi/tokenfair
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c95" data-i18n="copy">Copy</button></div><pre id="c95" dir="ltr">git clone https://github.com/FirasMzoughi/tokenfair
 cd tokenfair
 ./install.sh</pre></div>
 <h2 id="domain">3. Your address and HTTPS</h2>
@@ -58,27 +58,27 @@ cd tokenfair
 <h2 id="keys">4. Add free keys</h2>
 <p>Follow the <a href="/keys">free API keys</a> guides and fill in <code>.env</code>. Then run <code>docker compose up -d</code> and open your address. The home page shows whether each provider is ready.</p>
 <h2 id="update">Update and back up</h2>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c84" data-i18n="copy">Copy</button></div><pre id="c84" dir="ltr">cd tokenfair
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c96" data-i18n="copy">Copy</button></div><pre id="c96" dir="ltr">cd tokenfair
 git pull
 docker compose up -d --build</pre></div>
 <p>Counters live in one JSON file in the <code>tokenfair-data</code> volume. Copy it out if you want a backup:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c85" data-i18n="copy">Copy</button></div><pre id="c85" dir="ltr">docker compose cp tokenfair:/data/usage.json ./usage-backup.json</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c97" data-i18n="copy">Copy</button></div><pre id="c97" dir="ltr">docker compose cp tokenfair:/data/usage.json ./usage-backup.json</pre></div>
 <h2 id="bare">Without Docker</h2>
 <p>Tokenfair is a single program. Build it with Rust and run it with your config file. Put any HTTPS proxy in front of it.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c86" data-i18n="copy">Copy</button></div><pre id="c86" dir="ltr">cargo build --release
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c98" data-i18n="copy">Copy</button></div><pre id="c98" dir="ltr">cargo build --release
 ./target/release/tokenfair tokenfair.toml</pre></div>
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
 <h2 id="server">١. احصل على خادم</h2>
 <p>أي خادم Linux فيه 1 GB من الذاكرة يكفي، فـ Tokenfair نفسه يستعمل نحو 6 MB. خطة <a href="https://www.oracle.com/cloud/free/" rel="noopener">Always Free</a> في Oracle Cloud تشمل خوادم Arm مجانًا. راجع حدودها في تلك الصفحة عند التسجيل، وإن طلبت Oracle بطاقة فذلك قرارك معها.</p>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>أنشئ الخادم</h3><p>في Oracle Cloud، افتح <b>Compute ← Instances ← Create instance</b>. اختر <b>Ubuntu</b> وشكل <b>Ampere</b> (Arm) المكتوب بجانبه Always Free. أضف مفتاح SSH الخاص بك.</p></div></li><li><span class="n mono">2</span><div><h3>افتح المنفذين 80 و443</h3><p>في <b>Virtual Cloud Network ← Security List</b> الخاصة بالخادم، أضف قواعد دخول لـ TCP 80 و443 من <code>0.0.0.0/0</code>. وصور Ubuntu في Oracle تغلقهما داخل الخادم أيضًا:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c87" data-i18n="copy">نسخ</button></div><pre id="c87" dir="ltr">sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>أنشئ الخادم</h3><p>في Oracle Cloud، افتح <b>Compute ← Instances ← Create instance</b>. اختر <b>Ubuntu</b> وشكل <b>Ampere</b> (Arm) المكتوب بجانبه Always Free. أضف مفتاح SSH الخاص بك.</p></div></li><li><span class="n mono">2</span><div><h3>افتح المنفذين 80 و443</h3><p>في <b>Virtual Cloud Network ← Security List</b> الخاصة بالخادم، أضف قواعد دخول لـ TCP 80 و443 من <code>0.0.0.0/0</code>. وصور Ubuntu في Oracle تغلقهما داخل الخادم أيضًا:</p><div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c99" data-i18n="copy">نسخ</button></div><pre id="c99" dir="ltr">sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save</pre></div></div></li><li><span class="n mono">3</span><div><h3>اتصل بالخادم</h3><p>اتصل بالأمر <code>ssh ubuntu@YOUR_IP</code>.</p></div></li></ol>
 <h2 id="install">٢. التثبيت</h2>
 <p>ثبّت Docker، ثم شغّل سكربت التثبيت. يصنع ملف <code>.env</code> بمفاتيح Tokenfair جديدة، ويسألك عن نطاقك، ويشغّل Tokenfair مع Caddy لـ HTTPS.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c88" data-i18n="copy">نسخ</button></div><pre id="c88" dir="ltr">curl -fsSL https://get.docker.com | sudo sh
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c100" data-i18n="copy">نسخ</button></div><pre id="c100" dir="ltr">curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker $USER &amp;&amp; newgrp docker</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c89" data-i18n="copy">نسخ</button></div><pre id="c89" dir="ltr">git clone https://github.com/FirasMzoughi/tokenfair
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c101" data-i18n="copy">نسخ</button></div><pre id="c101" dir="ltr">git clone https://github.com/FirasMzoughi/tokenfair
 cd tokenfair
 ./install.sh</pre></div>
 <h2 id="domain">٣. عنوانك وHTTPS</h2>
@@ -87,14 +87,14 @@ cd tokenfair
 <h2 id="keys">٤. أضف المفاتيح المجانية</h2>
 <p>اتبع أدلة <a href="/keys">مفاتيح API المجانية</a> واملأ ملف <code>.env</code>. ثم شغّل <code>docker compose up -d</code> وافتح عنوانك. الصفحة الرئيسية تبيّن هل كل مزود جاهز.</p>
 <h2 id="update">التحديث والنسخ الاحتياطي</h2>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c90" data-i18n="copy">نسخ</button></div><pre id="c90" dir="ltr">cd tokenfair
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c102" data-i18n="copy">نسخ</button></div><pre id="c102" dir="ltr">cd tokenfair
 git pull
 docker compose up -d --build</pre></div>
 <p>العدادات في ملف JSON واحد داخل وحدة التخزين <code>tokenfair-data</code>. انسخه إن أردت نسخة احتياطية:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c91" data-i18n="copy">نسخ</button></div><pre id="c91" dir="ltr">docker compose cp tokenfair:/data/usage.json ./usage-backup.json</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c103" data-i18n="copy">نسخ</button></div><pre id="c103" dir="ltr">docker compose cp tokenfair:/data/usage.json ./usage-backup.json</pre></div>
 <h2 id="bare">دون Docker</h2>
 <p>Tokenfair برنامج واحد. ابنه بـ Rust وشغّله بملف الإعدادات، وضع أي وسيط HTTPS أمامه.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c92" data-i18n="copy">نسخ</button></div><pre id="c92" dir="ltr">cargo build --release
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c104" data-i18n="copy">نسخ</button></div><pre id="c104" dir="ltr">cargo build --release
 ./target/release/tokenfair tokenfair.toml</pre></div>
 </article>
       </div>

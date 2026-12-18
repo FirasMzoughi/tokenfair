@@ -113,7 +113,92 @@ model = "my-model-group"'''
 _tg = '''[alerts]
 telegram_bot_token = "${TELEGRAM_BOT_TOKEN}"
 telegram_chat_id = "${TELEGRAM_CHAT_ID}"
+webhook_url = "${ALERT_WEBHOOK_URL}"   # Discord, Slack, ntfy.sh or any JSON URL
 threshold_percent = 80'''
+_hook = '''{
+  "source": "tokenfair",
+  "event": "near_limit",
+  "text": "⚠️ Tokenfair: groq-voice-en has used 80 of 100 daily requests (80%)...",
+  "provider": "groq-voice-en",
+  "limit": "requests",
+  "used": 80,
+  "daily_limit": 100,
+  "runs_out_in_seconds": 5400
+}'''
+_mobile_key = '''[[keys]]
+name = "phone"
+key = "${TOKENFAIR_MOBILE_KEY}"
+kind = "mobile"
+require_login = true         # only signed-in users; safest for an app anyone can download
+user_daily_requests = 30
+app_daily_requests = 3000'''
+_dart = '''import 'package:tokenfair/tokenfair.dart';
+
+final ai = Tokenfair(
+  baseUrl: 'https://ai.example.com',
+  key: 'tf_mk_your_mobile_key',
+  userToken: () => Supabase.instance.client.auth.currentSession?.accessToken,
+);
+
+try {
+  final reply = await ai.chat('Hello!');
+  await for (final piece in ai.chatStream('Write a poem')) { /* show piece */ }
+} on TokenfairException catch (e) {
+  showSnackBar(e.message);   // ready to show, in the user's language
+}'''
+_jslib = '''import { Tokenfair, TokenfairError } from "tokenfair";   // sdk/js
+
+const ai = new Tokenfair({ baseUrl: "https://ai.example.com", key: "tf_mk_...", deviceId: savedId });
+const reply = await ai.chat("Hello!");
+const text = await ai.transcribe(recording, { language: "ar" });
+const { audio } = await ai.speak("مرحبا بك");
+const { dataUrl } = await ai.image("a red fox in the snow");'''
+_media = '''[media]
+enabled = true
+user_daily_requests = 20      # each user's speech and image requests a day
+
+[[media.providers]]
+name = "groq-whisper"
+kind = "transcription"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "whisper-large-v3-turbo"
+daily_requests = 100
+rpm = 10
+
+[[media.providers]]
+name = "groq-voice-ar"
+kind = "speech"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "canopylabs/orpheus-arabic-saudi"
+lang = "ar"                   # used for Arabic text only
+voice = "noura"
+response_format = "wav"
+max_input_chars = 200
+daily_requests = 100
+
+[[media.providers]]
+name = "cloudflare-flux"
+kind = "image"
+api = "cloudflare"
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+api_key = "${CLOUDFLARE_API_TOKEN}"
+model = "@cf/black-forest-labs/flux-1-schnell"
+daily_requests = 40'''
+_media_curl = '''# speech to text
+curl https://ai.example.com/v1/audio/transcriptions \\
+  -H "Authorization: Bearer $TOKENFAIR_KEY" -F file=@note.m4a -F language=ar
+
+# text to speech (WAV)
+curl https://ai.example.com/v1/audio/speech -o hello.wav \\
+  -H "Authorization: Bearer $TOKENFAIR_KEY" -H "Content-Type: application/json" \\
+  -d '{"input":"مرحبا بك"}'
+
+# image (base64 JPEG in data[0].b64_json)
+curl https://ai.example.com/v1/images/generations \\
+  -H "Authorization: Bearer $TOKENFAIR_KEY" -H "Content-Type: application/json" \\
+  -d '{"prompt":"a red fox in the snow"}\''''
 
 _extras = '''[cache]
 enabled = true          # same question, same app: answered from memory
@@ -152,13 +237,20 @@ PAGES["docs"] = dict(
 <p>Tokenfair is one small program that sits between your app and free AI providers. Your app talks to it like it talks to OpenAI. Tokenfair picks a provider that still has quota, counts what each person uses, and stops a person politely when their daily share is used.</p>
 {cards([("/self-host", "1. Run it", "On a free Oracle server, or any Linux box with Docker."), ("/keys", "2. Add free keys", "Step by step for Groq, Gemini, Cloudflare, OpenRouter, Mistral."), ("/lovable", "3. Connect your app", "One line for Lovable and Bolt, or the OpenAI SDK.")])}
 {h2("keys", "Tokenfair keys")}
-<p>Your apps never see the providers' keys. They use Tokenfair's own keys, which <code>./install.sh</code> creates in <code>.env</code>. Make more with <code>tokenfair keygen server</code> or <code>tokenfair keygen browser</code>.</p>
-{table(["Key", "Starts with", "Where it goes", "Who it counts"], [["Server key", "<code>tf_sk_</code>", "Your backend only", "The user id you send in <code>X-Tokenfair-User</code>"], ["Browser key", "<code>tf_pk_</code>", "Safe in a web page", "Signed-in Supabase users, or each visitor by IP"]])}
+<p>Your apps never see the providers' keys. They use Tokenfair's own keys, which <code>./install.sh</code> creates in <code>.env</code>. Make more with <code>tokenfair keygen server</code>, <code>browser</code> or <code>mobile</code>.</p>
+{table(["Key", "Starts with", "Where it goes", "Who it counts"], [["Server key", "<code>tf_sk_</code>", "Your backend only", "The user id you send in <code>X-Tokenfair-User</code>"], ["Browser key", "<code>tf_pk_</code>", "Safe in a web page", "Signed-in Supabase users, or each visitor by IP"], ["Mobile key", "<code>tf_mk_</code>", "In a phone app", "Signed-in users, or each install by its <code>X-Tokenfair-Device</code> id"]])}
 <p>A browser key only works from the sites in its <code>allowed_origins</code>. Add your app's domain before you use it:</p>
 {code(_keys, "tokenfair.toml")}
 {h2("browser", "From a web page")}
 <p>Add the script once. It finds the signed-in Supabase user by itself and sends their session, so each person gets their own share.</p>
 {code(_sdk, "index.html")}
+{h2("mobile", "From a phone app")}
+<p>Phone apps send no <code>Origin</code>, so a browser key can't work there. Use a mobile key instead. It is refused when a website sends an <code>Origin</code>, so it can't be copied into a web page. Because anyone can pull a key out of an app, keep <code>require_login = true</code> and an app cap. Without login, the app sends a random id saved once per install in <code>X-Tokenfair-Device</code>, and each install gets the visitor share.</p>
+{code(_mobile_key, "tokenfair.toml")}
+<p>The Flutter library in {ext("https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/dart", "sdk/dart")} does the headers, streaming and errors for you:</p>
+{code(_dart, "Dart")}
+<p>For React Native, browsers and Node there is the same library in JavaScript, in {ext("https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/js", "sdk/js")}:</p>
+{code(_jslib, "JavaScript")}
 {h2("server", "From your backend")}
 <p>Any OpenAI SDK works. Point it at your Tokenfair address and send your own user id in <code>X-Tokenfair-User</code>.</p>
 {code(_js, "Node.js")}
@@ -173,9 +265,18 @@ PAGES["docs"] = dict(
 <p>People never see a bare 429. Tokenfair answers with a short message in their language and the time it renews. With <code>quota_reply = "message"</code> on a browser key, the notice arrives as a normal chat reply. Otherwise it is an error like this:</p>
 {code(_err, "HTTP 429")}
 <p>The language comes from <code>X-Tokenfair-Lang</code>, then the browser's language, then the prompt itself. Every reply carries <code>X-Tokenfair-Requests-Remaining</code> and <code>X-Tokenfair-Provider</code>.</p>
-{h2("alerts", "Telegram alerts")}
-<p>Create a bot with @BotFather, send it one message, and fill in the two values. Tokenfair writes to you when a provider has used 80% of its day, with the time it will run out at the current pace.</p>
+{h2("media", "Speech and images")}
+<p>Turn on <code>[media]</code> to add three endpoints in OpenAI's shapes, so OpenAI's own libraries work with them: <code>/v1/audio/transcriptions</code> turns a recording into text, <code>/v1/audio/speech</code> reads text aloud, and <code>/v1/images/generations</code> makes a picture. They use the same keys, shares, content filter and fallback as chat, plus their own daily share per user.</p>
+{table(["What", "Free source (checked 18 December 2026)", "Free limit"], [["Speech to text", "Groq <code>whisper-large-v3-turbo</code>", "100 a day, 10 a minute"], ["Speech to text, fallback", "Cloudflare <code>whisper-large-v3-turbo</code>", "About 47 neurons a minute of audio"], ["Text to speech", "Groq Orpheus, English and Saudi Arabic voices", "100 a day, 3,600 characters a day, 200 a request, WAV"], ["Images", "Cloudflare <code>flux-1-schnell</code>", "About 58 neurons an image, from 10,000 a day"]])}
+{code(_media, "tokenfair.toml")}
+{code(_media_curl, "curl")}
+<p>Arabic text goes to a voice with <code>lang = "ar"</code>, other text to the rest. Text longer than every voice allows gets a clear message (<code>text_too_long</code>). Cloudflare's chat, Whisper and FLUX share the same 10,000 free neurons a day, so lower the chat provider's <code>daily_requests</code> when you add them. Cloudflare's own text to speech model was retired, so speech uses Groq.</p>
+{h2("alerts", "Alerts before a provider runs out")}
+<p>Tokenfair writes to you once a day per provider when it has used 80% of its day, or sooner when the pace says it will run out before midnight. Use Telegram (create a bot with @BotFather, send it one message, fill in the two values), a webhook, or both.</p>
 {code(_tg, "tokenfair.toml")}
+<p>A Discord or Slack incoming webhook gets a chat message, an {ext("https://ntfy.sh", "ntfy")} topic gets a phone notification, and any other URL gets this JSON:</p>
+{code(_hook, "POST webhook_url")}
+<p>Check that it works with <code>tokenfair alert-test</code>, or the <b>Send test alert</b> button on <a href="/admin">/admin</a>.</p>
 {h2("dashboard", "Dashboard and status")}
 <p><a href="/admin">/admin</a> shows today's requests, tokens, people and each provider, with the admin key from <code>.env</code>. <a href="/status">/status</a> is a public page that shows whether the gateway and its providers are ready, without any numbers about your users.</p>
 {h2("upstream", "On top of LiteLLM or FreeLLMAPI")}
@@ -195,13 +296,20 @@ PAGES["docs"] = dict(
 <p>Tokenfair برنامج صغير واحد يقف بين تطبيقك ومزودي الذكاء الاصطناعي المجانيين. يكلّمه تطبيقك كما يكلّم OpenAI. يختار Tokenfair مزودًا بقيت له حصة، ويعدّ ما يستعمله كل شخص، ويوقف الشخص بلطف حين تنتهي حصته اليومية.</p>
 {cards([("/self-host", "١. شغّله", "على خادم Oracle المجاني، أو أي خادم Linux عليه Docker."), ("/keys", "٢. أضف المفاتيح المجانية", "خطوة بخطوة لـ Groq وGemini وCloudflare وOpenRouter وMistral."), ("/lovable", "٣. اربط تطبيقك", "سطر واحد لـ Lovable وBolt، أو مكتبة OpenAI.")])}
 {h2("keys", "مفاتيح Tokenfair")}
-<p>تطبيقاتك لا ترى مفاتيح المزودين أبدًا. تستعمل مفاتيح Tokenfair الخاصة، التي يصنعها <code>./install.sh</code> في ملف <code>.env</code>. اصنع المزيد بالأمر <code>tokenfair keygen server</code> أو <code>tokenfair keygen browser</code>.</p>
-{table(["المفتاح", "يبدأ بـ", "مكانه", "من يُحسب"], [["مفتاح الخادم", "<code>tf_sk_</code>", "خادمك فقط", "معرّف المستخدم الذي ترسله في <code>X-Tokenfair-User</code>"], ["مفتاح المتصفح", "<code>tf_pk_</code>", "آمن داخل صفحة الويب", "مستخدمو Supabase المسجلون، أو كل زائر حسب عنوان IP"]])}
+<p>تطبيقاتك لا ترى مفاتيح المزودين أبدًا. تستعمل مفاتيح Tokenfair الخاصة، التي يصنعها <code>./install.sh</code> في ملف <code>.env</code>. اصنع المزيد بالأمر <code>tokenfair keygen server</code> أو <code>browser</code> أو <code>mobile</code>.</p>
+{table(["المفتاح", "يبدأ بـ", "مكانه", "من يُحسب"], [["مفتاح الخادم", "<code>tf_sk_</code>", "خادمك فقط", "معرّف المستخدم الذي ترسله في <code>X-Tokenfair-User</code>"], ["مفتاح المتصفح", "<code>tf_pk_</code>", "آمن داخل صفحة الويب", "مستخدمو Supabase المسجلون، أو كل زائر حسب عنوان IP"], ["مفتاح الهاتف", "<code>tf_mk_</code>", "داخل تطبيق الهاتف", "المستخدمون المسجلون، أو كل تثبيت حسب معرّفه في <code>X-Tokenfair-Device</code>"]])}
 <p>مفتاح المتصفح لا يعمل إلا من المواقع المكتوبة في <code>allowed_origins</code>. أضف نطاق تطبيقك قبل استعماله:</p>
 {code(_keys, "tokenfair.toml", "ar")}
 {h2("browser", "من صفحة ويب")}
 <p>أضف السكربت مرة واحدة. يجد مستخدم Supabase المسجّل وحده ويرسل جلسته، فيأخذ كل شخص حصته الخاصة.</p>
 {code(_sdk, "index.html", "ar")}
+{h2("mobile", "من تطبيق هاتف")}
+<p>تطبيقات الهاتف لا ترسل <code>Origin</code>، لذلك لا يعمل فيها مفتاح المتصفح. استعمل مفتاح الهاتف بدلًا منه. يُرفض هذا المفتاح إذا أرسل موقع ويب <code>Origin</code>، فلا يمكن نسخه إلى صفحة ويب. ولأن أي شخص يستطيع استخراج المفتاح من التطبيق، أبقِ <code>require_login = true</code> وحدًا للتطبيق كله. ودون تسجيل دخول، يرسل التطبيق معرّفًا عشوائيًا يحفظه مرة واحدة لكل تثبيت في <code>X-Tokenfair-Device</code>، فيأخذ كل تثبيت حصة الزائر.</p>
+{code(_mobile_key, "tokenfair.toml", "ar")}
+<p>مكتبة Flutter في {ext("https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/dart", "sdk/dart")} ترسل الترويسات وتتولى البث والأخطاء عنك:</p>
+{code(_dart, "Dart", "ar")}
+<p>ولـ React Native والمتصفح وNode المكتبة نفسها بلغة JavaScript في {ext("https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/js", "sdk/js")}:</p>
+{code(_jslib, "JavaScript", "ar")}
 {h2("server", "من خادمك")}
 <p>أي مكتبة OpenAI تعمل. وجّهها إلى عنوان Tokenfair وأرسل معرّف المستخدم في <code>X-Tokenfair-User</code>.</p>
 {code(_js, "Node.js", "ar")}
@@ -216,9 +324,18 @@ PAGES["docs"] = dict(
 <p>لا يرى أحد الخطأ 429 وحده. يجيب Tokenfair برسالة قصيرة بلغة الشخص مع وقت تجدد الحصة. ومع <code>quota_reply = "message"</code> في مفتاح المتصفح، تصل الرسالة كرد عادي في المحادثة. وإلا فهي خطأ بهذا الشكل:</p>
 {code(_err, "HTTP 429", "ar")}
 <p>اللغة تؤخذ من <code>X-Tokenfair-Lang</code>، ثم من لغة المتصفح، ثم من نص الطلب نفسه. وكل رد يحمل <code>X-Tokenfair-Requests-Remaining</code> و<code>X-Tokenfair-Provider</code>.</p>
-{h2("alerts", "تنبيهات تيليغرام")}
-<p>أنشئ بوتًا عبر ‎@BotFather، وأرسل له رسالة واحدة، واملأ القيمتين. يراسلك Tokenfair حين يستعمل مزود 80% من حصة يومه، مع الوقت الذي ستنفد فيه بهذه الوتيرة.</p>
+{h2("media", "الصوت والصور")}
+<p>شغّل <code>[media]</code> لتضيف ثلاث نقاط اتصال بصيغ OpenAI، فتعمل معها مكتبات OpenAI نفسها: <code>/v1/audio/transcriptions</code> يحوّل التسجيل إلى نص، و<code>/v1/audio/speech</code> يقرأ النص بصوت، و<code>/v1/images/generations</code> يصنع صورة. تستعمل المفاتيح والحصص وفلتر المحتوى والانتقال بين المزودين كما في المحادثة، ولها حصة يومية خاصة لكل مستخدم.</p>
+{table(["ماذا", "المصدر المجاني (فُحص يوم 18 ديسمبر 2026)", "الحد المجاني"], [["تحويل الكلام إلى نص", "Groq <code>whisper-large-v3-turbo</code>", "100 في اليوم، 10 في الدقيقة"], ["تحويل الكلام إلى نص، احتياطي", "Cloudflare <code>whisper-large-v3-turbo</code>", "نحو 47 وحدة لكل دقيقة صوت"], ["قراءة النص بصوت", "أصوات Orpheus من Groq بالإنجليزية والعربية السعودية", "100 في اليوم، 3,600 حرف في اليوم، 200 لكل طلب، بصيغة WAV"], ["الصور", "Cloudflare <code>flux-1-schnell</code>", "نحو 58 وحدة للصورة، من 10,000 في اليوم"]])}
+{code(_media, "tokenfair.toml", "ar")}
+{code(_media_curl, "curl", "ar")}
+<p>النص العربي يذهب إلى صوت فيه <code>lang = "ar"</code>، وغيره إلى الأصوات الأخرى. والنص الأطول مما يقبله كل صوت يتلقى رسالة واضحة (<code>text_too_long</code>). محادثة Cloudflare وWhisper وFLUX تتقاسم الوحدات المجانية نفسها (10,000 في اليوم)، فخفّض <code>daily_requests</code> لمزود المحادثة حين تضيفها. وقد أوقفت Cloudflare نموذجها لقراءة النص، لذلك يستعمل الصوت Groq.</p>
+{h2("alerts", "تنبيه قبل نفاد حصة المزود")}
+<p>يراسلك Tokenfair مرة في اليوم لكل مزود حين يستعمل 80% من يومه، أو قبل ذلك إذا كانت السرعة تنذر بنفاد حصته قبل منتصف الليل. استعمل تيليغرام (أنشئ بوتًا عبر ‎@BotFather، وأرسل له رسالة واحدة، واملأ القيمتين)، أو webhook، أو كليهما.</p>
 {code(_tg, "tokenfair.toml", "ar")}
+<p>webhook من Discord أو Slack يتلقى رسالة في المحادثة، وموضوع {ext("https://ntfy.sh", "ntfy")} يصل إشعارًا إلى الهاتف، وأي عنوان آخر يتلقى JSON بهذا الشكل:</p>
+{code(_hook, "POST webhook_url", "ar")}
+<p>تأكد أنه يعمل بالأمر <code>tokenfair alert-test</code>، أو بزر <b>إرسال تنبيه تجريبي</b> في <a href="/admin">‎/admin</a>.</p>
 {h2("dashboard", "لوحة التحكم وصفحة الحالة")}
 <p>تعرض <a href="/admin">‎/admin</a> طلبات اليوم وكلماته والأشخاص وكل مزود، بمفتاح الإدارة من <code>.env</code>. وصفحة <a href="/status">‎/status</a> عامة، تبيّن هل البوابة ومزودوها جاهزون، دون أي أرقام عن مستخدميك.</p>
 {h2("upstream", "فوق LiteLLM أو FreeLLMAPI")}
@@ -651,6 +768,11 @@ PAGES["changelog"] = dict(
 <li>An Arabic route, Telegram alerts before a provider runs dry, a dashboard and a public status page.</li>
 <li>A website in 20 languages, with guides for free API keys and self-hosting.</li>
 <li>Optional extras: an answer cache for repeated questions, one reply style for all providers, a route and settings for each app, a content filter with Groq's free safety model, and users' own provider keys.</li>
+<li>Mobile keys for phone apps, which send no <code>Origin</code>, counted per signed-in user or per install.</li>
+<li>Speech to text, text to speech and images on free quotas (Groq Whisper and Orpheus, Cloudflare Whisper and FLUX.1 schnell), off until you turn them on.</li>
+<li>Quota alerts by webhook too (Discord, Slack, ntfy or any JSON URL), with a test button and <code>tokenfair alert-test</code>.</li>
+<li>Ready libraries for Flutter (Dart) and JavaScript.</li>
+<li>Corrected free limits: Cloudflare gives about 280 short chat replies a day, not 1,000, and Mistral's free plan allows 1 request a second.</li>
 </ul>
 {h2("next", "Next")}
 <ul><li>Arabic model tests, to pick the best free model for Arabic.</li><li>A pre-built Docker image and release files.</li><li>A hosted version, later, for people who don't want a server.</li></ul>
@@ -667,6 +789,11 @@ PAGES["changelog"] = dict(
 <li>مسار للعربية، وتنبيهات تيليغرام قبل أن تنفد حصة مزود، ولوحة تحكم، وصفحة حالة عامة.</li>
 <li>موقع بعشرين لغة، مع أدلة لمفاتيح API المجانية والاستضافة الذاتية.</li>
 <li>إضافات اختيارية: ذاكرة للأسئلة المتكررة، وأسلوب رد واحد لكل المزودين، ومسار وإعدادات لكل تطبيق، وفلتر محتوى بنموذج Groq المجاني للسلامة، ومفاتيح المستخدمين الخاصة.</li>
+<li>مفاتيح هاتف لتطبيقات الجوال التي لا ترسل <code>Origin</code>، تُحسب لكل مستخدم مسجّل أو لكل تثبيت.</li>
+<li>تحويل الكلام إلى نص وقراءة النص بصوت والصور بحصص مجانية (Whisper وOrpheus من Groq، وWhisper وFLUX.1 schnell من Cloudflare)، متوقفة حتى تشغّلها.</li>
+<li>تنبيهات الحصة عبر webhook أيضًا (Discord أو Slack أو ntfy أو أي عنوان JSON)، مع زر تجربة والأمر <code>tokenfair alert-test</code>.</li>
+<li>مكتبات جاهزة لـ Flutter (Dart) وJavaScript.</li>
+<li>تصحيح الحدود المجانية: Cloudflare يعطي نحو 280 ردًا قصيرًا في اليوم لا 1,000، وخطة Mistral المجانية تسمح بطلب واحد في الثانية.</li>
 </ul>
 {h2("next", "القادم")}
 <ul><li>اختبار النماذج بالعربية لاختيار أفضل نموذج مجاني لها.</li><li>صورة Docker جاهزة وملفات إصدار.</li><li>نسخة مستضافة لاحقًا لمن لا يريد خادمًا.</li></ul>
@@ -683,7 +810,7 @@ PAGES["privacy"] = dict(
 {table(["Data", "Why", "How long"], [["Request and token counts per user id", "To give each person their share", "Until midnight UTC"], ["The IP address of visitors who are not signed in", "To give visitors a share", "Until midnight UTC"], ["Each provider's counts and last error", "To pick a provider and show the dashboard", "Until midnight UTC"]])}
 <p>All of it sits in one JSON file on the server of whoever runs Tokenfair.</p>
 {h2("sends", "Where prompts go")}
-<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server. With <code>[moderation]</code> on, each message is also sent to Groq to be checked.</p>
+<p>A prompt goes to one provider, which answers it. That provider's privacy policy applies. On free plans, Google (Gemini) and Mistral say they may use prompts to improve their models. Use Ollama if prompts must stay on your server. With <code>[moderation]</code> on, each message is also sent to Groq to be checked. With <code>[media]</code> on, recordings, texts to read aloud and image prompts go the same way to the speech or image provider, and are not stored. Alerts carry only provider names and counts, never prompts or user ids.</p>
 {h2("browser", "In your browser")}
 <p>This website keeps your chosen language in your browser. The playground keeps the key you paste only in the current tab, and the dashboard does the same with the admin key.</p>
 ''',
@@ -694,7 +821,7 @@ PAGES["privacy"] = dict(
 {table(["البيانات", "لماذا", "إلى متى"], [["عدد الطلبات والكلمات لكل معرّف مستخدم", "ليأخذ كل شخص حصته", "حتى منتصف الليل UTC"], ["عنوان IP للزوار غير المسجلين", "ليأخذ الزوار حصة", "حتى منتصف الليل UTC"], ["أرقام كل مزود وآخر خطأ له", "لاختيار المزود وعرض لوحة التحكم", "حتى منتصف الليل UTC"]])}
 <p>كل ذلك في ملف JSON واحد على خادم من يشغّل Tokenfair.</p>
 {h2("sends", "أين تذهب الطلبات")}
-<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك. ومع تشغيل <code>[moderation]</code> تُرسل كل رسالة أيضًا إلى Groq لفحصها.</p>
+<p>يذهب الطلب إلى مزود واحد يجيب عنه، وتنطبق سياسة خصوصية ذلك المزود. في الخطط المجانية، يقول Google (Gemini) وMistral إنهما قد يستعملان الطلبات لتحسين نماذجهما. استعمل Ollama إذا يجب أن تبقى الطلبات على خادمك. ومع تشغيل <code>[moderation]</code> تُرسل كل رسالة أيضًا إلى Groq لفحصها. ومع تشغيل <code>[media]</code> تذهب التسجيلات والنصوص المقروءة ووصف الصور بالطريقة نفسها إلى مزود الصوت أو الصور، ولا تُحفظ. والتنبيهات لا تحمل إلا أسماء المزودين والأعداد، ولا تحمل الطلبات ولا معرّفات المستخدمين.</p>
 {h2("browser", "في متصفحك")}
 <p>يحفظ هذا الموقع اللغة التي اخترتها في متصفحك. وصفحة التجربة تحفظ المفتاح الذي تلصقه في التبويب الحالي فقط، ولوحة التحكم تفعل الشيء نفسه بمفتاح الإدارة.</p>
 ''')

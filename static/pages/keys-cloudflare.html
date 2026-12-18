@@ -47,16 +47,16 @@
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Create an account</h3><p>Sign up at <a href="https://dash.cloudflare.com/sign-up" rel="noopener">dash.cloudflare.com</a>. No domain is needed.</p></div></li><li><span class="n mono">2</span><div><h3>Copy your Account ID</h3><p>In the dashboard, open <b>Workers &amp; Pages</b> (or <b>AI → Workers AI</b>). The Account ID is on the right side of the page. Copy it.</p></div></li><li><span class="n mono">3</span><div><h3>Make an API token</h3><p>Open <a href="https://dash.cloudflare.com/profile/api-tokens" rel="noopener">My Profile → API Tokens</a>, press <b>Create Token</b> and pick the <b>Workers AI</b> template. Create it and copy the token.</p></div></li></ol>
 <h2 id="paste">Put it in Tokenfair</h2>
 <p>Open <code>.env</code> on your server and fill in the line. Leave the others empty if you don't have them.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c43" data-i18n="copy">Copy</button></div><pre id="c43" dir="ltr">CLOUDFLARE_ACCOUNT_ID=your_account_id
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c55" data-i18n="copy">Copy</button></div><pre id="c55" dir="ltr">CLOUDFLARE_ACCOUNT_ID=your_account_id
 CLOUDFLARE_API_TOKEN=your_token</pre></div>
 <p>The provider is already in <code>tokenfair.toml</code>. Set its daily numbers to the ones your account shows, so Tokenfair moves on just before the provider says no:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c44" data-i18n="copy">Copy</button></div><pre id="c44" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c56" data-i18n="copy">Copy</button></div><pre id="c56" dir="ltr">[[providers]]
 name = &quot;cloudflare&quot;
 model = &quot;@cf/meta/llama-3.1-8b-instruct&quot;
 daily_requests = 280    # Tokenfair counts requests; Cloudflare counts neurons</pre></div>
 <p>Restart, then check that the provider shows as ready:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c45" data-i18n="copy">Copy</button></div><pre id="c45" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c46" data-i18n="copy">Copy</button></div><pre id="c46" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c57" data-i18n="copy">Copy</button></div><pre id="c57" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c58" data-i18n="copy">Copy</button></div><pre id="c58" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>Neurons depend on the model and the reply length. Llama 3.1 8B costs 25,608 neurons per million input tokens and 75,147 per million output tokens, about 35 for a short reply, so 280 requests fit in a day. The 10,000 neurons are shared by everything on your account: lower the number if you also use Cloudflare for speech or images, or if Cloudflare refuses early.</p></div>
 </article>
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
@@ -67,16 +67,16 @@ daily_requests = 280    # Tokenfair counts requests; Cloudflare counts neurons</
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>أنشئ حسابًا</h3><p>سجّل في <a href="https://dash.cloudflare.com/sign-up" rel="noopener">dash.cloudflare.com</a>. لا تحتاج نطاقًا.</p></div></li><li><span class="n mono">2</span><div><h3>انسخ معرّف الحساب</h3><p>في لوحة التحكم، افتح <b>Workers &amp; Pages</b> (أو <b>AI ← Workers AI</b>). معرّف الحساب (Account ID) على يمين الصفحة. انسخه.</p></div></li><li><span class="n mono">3</span><div><h3>أنشئ رمز API</h3><p>افتح <a href="https://dash.cloudflare.com/profile/api-tokens" rel="noopener">My Profile ← API Tokens</a>، اضغط <b>Create Token</b> واختر قالب <b>Workers AI</b>. أنشئه وانسخ الرمز.</p></div></li></ol>
 <h2 id="paste">ضعه في Tokenfair</h2>
 <p>افتح ملف <code>.env</code> على خادمك واملأ السطر. اترك الأسطر الأخرى فارغة إن لم تكن عندك مفاتيحها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c47" data-i18n="copy">نسخ</button></div><pre id="c47" dir="ltr">CLOUDFLARE_ACCOUNT_ID=your_account_id
+<div class="doc-code"><div class="doc-code-h"><span class="mono">.env</span><button class="copy" type="button" data-copy="c59" data-i18n="copy">نسخ</button></div><pre id="c59" dir="ltr">CLOUDFLARE_ACCOUNT_ID=your_account_id
 CLOUDFLARE_API_TOKEN=your_token</pre></div>
 <p>المزود موجود أصلًا في <code>tokenfair.toml</code>. ضع أرقامه اليومية كما تظهر في حسابك، لينتقل Tokenfair إلى غيره قبل أن يرفض المزود الطلب:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c48" data-i18n="copy">نسخ</button></div><pre id="c48" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c60" data-i18n="copy">نسخ</button></div><pre id="c60" dir="ltr">[[providers]]
 name = &quot;cloudflare&quot;
 model = &quot;@cf/meta/llama-3.1-8b-instruct&quot;
 daily_requests = 280    # Tokenfair counts requests; Cloudflare counts neurons</pre></div>
 <p>أعد التشغيل، ثم تأكد أن المزود ظاهر كجاهز:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c49" data-i18n="copy">نسخ</button></div><pre id="c49" dir="ltr">docker compose up -d</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c50" data-i18n="copy">نسخ</button></div><pre id="c50" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c61" data-i18n="copy">نسخ</button></div><pre id="c61" dir="ltr">docker compose up -d</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">shell</span><button class="copy" type="button" data-copy="c62" data-i18n="copy">نسخ</button></div><pre id="c62" dir="ltr">curl -s https://ai.example.com/api/status</pre></div>
 <div class="callout "><p>عدد الوحدات يتغير حسب النموذج وطول الرد. يكلّف Llama 3.1 8B نحو 25,608 وحدة لكل مليون رمز داخل و75,147 لكل مليون رمز خارج، أي نحو 35 وحدة للرد القصير، فيتسع اليوم لـ 280 طلبًا. الوحدات العشرة آلاف مشتركة بين كل ما في حسابك: أنقص الرقم إذا استعملت Cloudflare للصوت أو الصور أيضًا، أو إذا رفض Cloudflare مبكرًا.</p></div>
 </article>
       </div>

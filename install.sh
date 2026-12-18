@@ -16,6 +16,7 @@ if [ ! -f .env ]; then
   sed -i.bak \
     -e "s/^TOKENFAIR_SERVER_KEY=.*/TOKENFAIR_SERVER_KEY=tf_sk_$(hex)/" \
     -e "s/^TOKENFAIR_BROWSER_KEY=.*/TOKENFAIR_BROWSER_KEY=tf_pk_$(hex)/" \
+    -e "s/^TOKENFAIR_MOBILE_KEY=.*/TOKENFAIR_MOBILE_KEY=tf_mk_$(hex)/" \
     -e "s/^TOKENFAIR_ADMIN_KEY=.*/TOKENFAIR_ADMIN_KEY=tf_admin_$(hex)/" .env
   rm -f .env.bak
   chmod 600 .env
@@ -42,4 +43,4 @@ docker compose up -d --build
 
 domain=$(grep '^TOKENFAIR_DOMAIN=' .env | cut -d= -f2)
 say "Done. Open https://${domain:-localhost}"
-say "Your keys are in .env (server, browser and admin). Keep that file private."
+say "Your keys are in .env (server, browser, mobile and admin). Keep that file private."

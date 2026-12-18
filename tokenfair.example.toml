@@ -16,10 +16,13 @@ supabase_url = "${SUPABASE_URL}"       # e.g. https://abcd.supabase.co (ES256/RS
 jwt_secret = "${SUPABASE_JWT_SECRET}"  # only for projects that still sign with the legacy HS256 secret
 
 [alerts]
-# Telegram message when a provider is about to run out for the day (optional).
+# A message when a free provider is about to run out for the day (optional).
+# Telegram, a webhook, or both. Test them with: tokenfair alert-test
 telegram_bot_token = "${TELEGRAM_BOT_TOKEN}"
 telegram_chat_id = "${TELEGRAM_CHAT_ID}"
-threshold_percent = 80
+# Discord or Slack incoming webhook, an ntfy.sh topic, or any URL that takes JSON.
+webhook_url = "${ALERT_WEBHOOK_URL}"
+threshold_percent = 80         # warn at this share of the daily limit, or sooner if the pace is fast
 
 # ---------------------------------------------------------------------------
 # Providers: any OpenAI-compatible API. Tokenfair tries them in route order
@@ -164,3 +167,97 @@ app_daily_requests = 3000      # the whole app
 user_rpm = 6
 max_output_tokens = 800
 quota_reply = "message"        # "message": the limit notice arrives as a normal chat reply
+
+# Mobile key: for a phone app (Flutter, React Native, Swift, Kotlin). Phone apps
+# send no Origin, so a browser key can't work there; a mobile key is refused if a
+# website sends one. Without login, each install counts by its X-Tokenfair-Device id.
+# Remove the # signs and set TOKENFAIR_MOBILE_KEY in .env (tokenfair keygen mobile).
+# [[keys]]
+# name = "phone"
+# key = "${TOKENFAIR_MOBILE_KEY}"
+# kind = "mobile"
+# require_login = true         # safest: only signed-in users (Supabase, Firebase...)
+# user_daily_requests = 30
+# anon_daily_requests = 5      # each install, when require_login = false
+# app_daily_requests = 3000
+# max_output_tokens = 800
+
+# ---------------------------------------------------------------------------
+# Speech and images (off until you turn them on). Same keys and daily shares as
+# chat, with OpenAI's endpoints, so OpenAI client libraries work unchanged:
+#   POST /v1/audio/transcriptions   speech to text (multipart upload, field "file")
+#   POST /v1/audio/speech           text to speech (JSON {"input": "..."})
+#   POST /v1/images/generations     images (JSON {"prompt": "..."})
+# Free limits checked on 18 Dec 2026; check your own account, they change.
+# ---------------------------------------------------------------------------
+[media]
+enabled = false
+max_upload_bytes = 26214400      # 25 MB, Groq's own limit for audio uploads
+user_daily_requests = 20         # each user's speech and image requests a day, apart from chat
+
+# Groq Whisper: 100 transcriptions a day, 10 a minute, 2 hours of audio a day.
+[[media.providers]]
+name = "groq-whisper"
+kind = "transcription"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "whisper-large-v3-turbo"
+daily_requests = 100
+rpm = 10
+
+# Cloudflare Whisper as a fallback. About 47 neurons a minute of audio, from
+# the same 10,000 free neurons a day as Cloudflare chat and images.
+[[media.providers]]
+name = "cloudflare-whisper"
+kind = "transcription"
+api = "cloudflare"
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+api_key = "${CLOUDFLARE_API_TOKEN}"
+model = "@cf/openai/whisper-large-v3-turbo"
+daily_requests = 60
+
+# Groq Orpheus voices: 100 a day, 10 a minute, 3,600 characters a day,
+# at most 200 characters each, WAV audio only. Arabic text goes to the
+# Arabic voice, other text to the English one.
+[[media.providers]]
+name = "groq-voice-en"
+kind = "speech"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "canopylabs/orpheus-v1-english"
+lang = "en"
+voice = "troy"                   # used unless the app asks for one in `voices`
+voices = ["autumn", "diana", "hannah", "austin", "daniel", "troy"]
+response_format = "wav"
+max_input_chars = 200
+daily_requests = 100
+daily_tokens = 3600              # for speech, a token is one character of text
+rpm = 10
+
+[[media.providers]]
+name = "groq-voice-ar"
+kind = "speech"
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API_KEY}"
+model = "canopylabs/orpheus-arabic-saudi"
+lang = "ar"
+voice = "noura"
+voices = ["abdullah", "fahad", "sultan", "lulwa", "noura", "aisha"]
+response_format = "wav"
+max_input_chars = 200
+daily_requests = 100
+daily_tokens = 3600
+rpm = 10
+
+# Cloudflare FLUX.1 schnell: about 58 neurons for a 1024x1024 image at 4 steps,
+# so 40 images use about a quarter of the 10,000 free neurons. If you use this,
+# lower daily_requests on the Cloudflare chat provider above to match.
+[[media.providers]]
+name = "cloudflare-flux"
+kind = "image"
+api = "cloudflare"
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+api_key = "${CLOUDFLARE_API_TOKEN}"
+model = "@cf/black-forest-labs/flux-1-schnell"
+steps = 4                        # 1 to 8; more is sharper and costs more neurons
+daily_requests = 40

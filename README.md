@@ -70,6 +70,19 @@ await ai.chat.completions.create(
 
 `model` can be `auto` (the default route), a route name (`arabic`, `fast`) or a provider name.
 
+**In a phone app (Flutter, React Native, Swift, Kotlin):** use a mobile key (`kind = "mobile"`, `tf_mk_...`).
+Phone apps send no `Origin`, so a browser key can't work there, and a mobile key is refused if a website sends one.
+With `require_login = true` each signed-in user gets a share; without it, each install counts by the
+`X-Tokenfair-Device` id the app sends.
+
+**Ready libraries:** [sdk/js](sdk/js) for browsers, Node and React Native, and [sdk/dart](sdk/dart) for Flutter.
+Both cover chat, streaming, speech and images, and turn limits into an error with a message ready to show.
+
+```dart
+final ai = Tokenfair(baseUrl: 'https://ai.example.com', key: 'tf_mk_...', deviceId: savedInstallId);
+final reply = await ai.chat('Hello!');
+```
+
 ## When a limit is reached
 
 The error is OpenAI-shaped, so existing clients handle it, and its message is ready to show:
@@ -89,6 +102,8 @@ Each one is a section in the config, and each app can switch it on or off in its
 - **Reply style** (`[style]`): one `system_prompt` in front of every conversation, so answers sound alike whichever provider replies. An app can set its own `system_prompt`.
 - **Several apps on one server**: give each app its own `[[keys]]` block, with its own key, daily caps (`app_daily_requests`, `app_daily_tokens`), `route` and extras. The dashboard shows each app's day.
 - **Content filter** (`[moderation]`): each message is checked by Groq's free `openai/gpt-oss-safeguard-20b` before any provider sees it, and harmful requests get a clear refusal (`content_blocked`). It turns itself off when the Groq key is empty, and lets messages through if the check cannot run unless `on_unavailable = "block"`.
+- **Speech and images** (`[media]`, off by default): `/v1/audio/transcriptions` (speech to text), `/v1/audio/speech` (text to speech) and `/v1/images/generations`, in OpenAI's shapes, with the same keys and fallback as chat. The example config uses free quotas: Groq Whisper (100 a day), Groq's Orpheus voices in English and Arabic (100 a day, 200 characters each, WAV), and Cloudflare Whisper and FLUX.1 schnell from Cloudflare's 10,000 free neurons a day. Arabic text goes to the Arabic voice. `[media] user_daily_requests` gives each user a separate daily share for these.
+- **Quota alerts** (`[alerts]`): a message on Telegram, a Discord or Slack webhook, an ntfy topic or any JSON URL when a provider is near its daily limit or on pace to run out, once a day per provider. Check it with `tokenfair alert-test` or the button on `/admin`.
 - **Users' own keys** (`[byok]`): a user sends `X-Tokenfair-Provider-Key` (and `X-Tokenfair-Provider`) to use their own provider account. Those requests skip every free share and cost you nothing; the key is passed on and never logged or stored.
 
 ## Pages
@@ -105,6 +120,7 @@ Each one is a section in the config, and each app can switch it on or off in its
 | `/faq`, `/changelog`, `/privacy`, `/about` | Questions, versions, what is kept, the project |
 | `/status` | Live status page; `/api/status` is the same as JSON (no secrets) |
 | `/v1/chat/completions`, `/v1/models` | The OpenAI-compatible API |
+| `/v1/audio/transcriptions`, `/v1/audio/speech`, `/v1/images/generations` | Speech and images, when `[media]` is on |
 | `/healthz` | Health check |
 
 All pages are built into the binary and work on phone, tablet and desktop, light and dark.
@@ -121,12 +137,14 @@ and a provider whose key is empty is skipped. Counters reset every day at midnig
 |---|---|
 | `tokenfair [CONFIG]` | Start (default `$TOKENFAIR_CONFIG` or `tokenfair.toml`) |
 | `tokenfair check [CONFIG]` | Validate the config |
-| `tokenfair keygen server\|browser` | Make a new key |
+| `tokenfair alert-test [CONFIG]` | Send a test message to each alert channel |
+| `tokenfair keygen server\|browser\|mobile` | Make a new key |
 
 ## Security notes
 
 - Provider API keys stay on the server; clients only ever see Tokenfair keys.
-- Browser keys are checked against `allowed_origins`. Keys are compared in constant time.
+- Browser keys are checked against `allowed_origins`. Mobile keys are refused when a website sends an `Origin`. Keys are compared in constant time.
+- A mobile key ships inside the app, so anyone can pull it out: keep `require_login = true` and an `app_daily_requests` cap on it.
 - Supabase sessions are verified with your project's public keys (ES256/RS256) or the legacy HS256 secret.
 - Prompts and answers are never logged or stored.
 

@@ -456,7 +456,9 @@ pub async fn handle(st: Arc<AppState>, kind: MediaKind, h: HeaderMap, client_ip:
             }
             Got::Done(mut r) => {
                 st.usage.provider_ok(&counter);
-                let tokens = if kind == MediaKind::Speech { gateway::estimate_tokens(input.text().chars().count()) } else { 0 };
+                // Speech is counted by characters, the stricter measure: Groq's
+                // free speech limits are small (3,600 a day) and set per account.
+                let tokens = if kind == MediaKind::Speech { input.text().chars().count() as u64 } else { 0 };
                 if tokens > 0 {
                     st.usage.add_tokens(&[], &counter, tokens, now());
                 }

@@ -48,7 +48,7 @@
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Out of quota</h3><p>The provider said 429 or reached your daily number. It rests until it renews.</p></div></li><li><span class="n mono">2</span><div><h3>Down or slow</h3><p>A 5xx or a timeout. It rests for a short while, then Tokenfair tries it again.</p></div></li><li><span class="n mono">3</span><div><h3>Key refused</h3><p>A 401 or 403. It rests for 10 minutes and the dashboard shows why.</p></div></li></ol>
 <h2 id="others">Other providers</h2>
 <p>Any service that speaks the OpenAI API can be added in a few lines. Cerebras, for example, gives new accounts trial credits that run out after 30 days, so it is not in the default list.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c79" data-i18n="copy">Copy</button></div><pre id="c79" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c91" data-i18n="copy">Copy</button></div><pre id="c91" dir="ltr">[[providers]]
 name = &quot;my-provider&quot;
 base_url = &quot;https://api.example.com/v1&quot;   # any OpenAI-compatible address
 api_key = &quot;${MY_PROVIDER_KEY}&quot;
@@ -65,7 +65,7 @@ rpm = 20</pre></div>
 <ol class="doc-steps"><li><span class="n mono">1</span><div><h3>نفدت الحصة</h3><p>أرجع المزود 429 أو بلغ رقمك اليومي. يستريح حتى تتجدد حصته.</p></div></li><li><span class="n mono">2</span><div><h3>متوقف أو بطيء</h3><p>خطأ 5xx أو انتهاء المهلة. يستريح قليلًا ثم يجربه Tokenfair من جديد.</p></div></li><li><span class="n mono">3</span><div><h3>رُفض المفتاح</h3><p>خطأ 401 أو 403. يستريح 10 دقائق وتبيّن لوحة التحكم السبب.</p></div></li></ol>
 <h2 id="others">مزودون آخرون</h2>
 <p>أي خدمة تتكلم بواجهة OpenAI تضاف في بضعة أسطر. Cerebras مثلًا يعطي الحسابات الجديدة رصيدًا تجريبيًا ينتهي بعد 30 يومًا، لذلك ليس في القائمة الافتراضية.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c80" data-i18n="copy">نسخ</button></div><pre id="c80" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c92" data-i18n="copy">نسخ</button></div><pre id="c92" dir="ltr">[[providers]]
 name = &quot;my-provider&quot;
 base_url = &quot;https://api.example.com/v1&quot;   # any OpenAI-compatible address
 api_key = &quot;${MY_PROVIDER_KEY}&quot;

@@ -159,6 +159,13 @@ impl JwtVerifier {
     }
 }
 
+/// An install id from a phone app: letters, digits and `-_.:` only, at most 64 characters.
+fn clean_device_id(raw: &str) -> Option<String> {
+    let s = raw.trim();
+    let ok = !s.is_empty() && s.len() <= 64 && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.:".contains(c));
+    ok.then(|| s.to_string())
+}
+
 fn clean_user_id(raw: &str) -> Option<String> {
     let s: String = raw.chars().filter(|c| !c.is_control()).take(128).collect();
     (!s.trim().is_empty()).then(|| s.trim().to_string())
@@ -181,11 +188,15 @@ pub async fn identify(
         .or_else(|| if explicit.is_some() { bearer(h).filter(|b| looks_like_jwt(b)) } else { None });
 
     let origin = header(h, "origin").map(str::to_string);
-    if key.kind == KeyKind::Browser {
-        match &origin {
+    match key.kind {
+        KeyKind::Browser => match &origin {
             Some(o) if origin_allowed(o, &key.allowed_origins) => {}
             _ => return Err(Msg::OriginNotAllowed),
-        }
+        },
+        // Phone apps send no Origin. A web page always does, so a mobile key copied
+        // into a website is refused before it spends anything.
+        KeyKind::Mobile if origin.is_some() => return Err(Msg::OriginNotAllowed),
+        _ => {}
     }
 
     let mut user_id = None;
@@ -210,7 +221,7 @@ pub async fn identify(
     let (id, limits) = match (user_id, key.kind) {
         (Some(u), _) => (format!("{}|{}", key.name, u), user_limits),
         (None, KeyKind::Server) => (format!("{}|app-server", key.name), user_limits),
-        (None, KeyKind::Browser) => {
+        (None, kind) => {
             if key.require_login {
                 return Err(Msg::LoginRequired);
             }
@@ -219,7 +230,14 @@ pub async fn identify(
                 tokens: key.anon_daily_tokens.or(key.user_daily_tokens),
                 rpm: key.user_rpm,
             };
-            (format!("{}|ip:{client_ip}", key.name), anon)
+            // Phones on one mobile network often share an IP address, so a phone app may
+            // name the install instead. Anyone can change that id: keep anon shares small
+            // and use require_login for real apps.
+            let device = (kind == KeyKind::Mobile).then(|| header(h, "x-tokenfair-device").and_then(clean_device_id)).flatten();
+            match device {
+                Some(d) => (format!("{}|dev:{d}", key.name), anon),
+                None => (format!("{}|ip:{client_ip}", key.name), anon),
+            }
         }
     };
     // The whole app is always counted, so the dashboard can show each app's day;

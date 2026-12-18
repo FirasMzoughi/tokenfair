@@ -22,6 +22,8 @@ EXTRA = {
     "ad.th.user": "User", "ad.th.key": "Key", "ad.th.req": "Requests", "ad.th.tok": "Tokens",
     "ad.bad": "Wrong admin key.", "ad.offapi": "The admin API is off. Set server.admin_key in the config.",
     "ad.route": "Route", "ad.f.style": "Reply style", "ad.f.cache": "Answer cache", "ad.f.mod": "Content filter", "ad.f.byok": "Own keys", "ad.on": "On", "ad.hits": "Answers reused", "ad.saved": "Answers saved", "ad.checked": "Messages checked", "ad.blocked": "Messages blocked", "ad.ownreq": "Requests with own keys",
+    "ad.f.media": "Speech and images", "ad.f.alerts": "Quota alerts", "ad.kind.server": "Server key", "ad.kind.browser": "Browser key", "ad.kind.mobile": "Mobile key",
+    "ad.warnat": "Warns at", "ad.test": "Send test alert", "ad.test.ok": "Test alert sent", "ad.test.fail": "Test alert failed",
     "st.full": "full", "st.renew": " · renews in 3h 12m",
     "dur.h": "h", "dur.m": "m",
     "lang.label": "Language",
@@ -46,6 +48,8 @@ EXTRA = {
     "gw.byok.rejected": "The provider refused your own API key. Check that it is correct and still active.",
     "gw.byok.limit": "Your own API key has reached its provider's limit. Please try again in {w}.",
     "gw.byok.failed": "The provider of your own key did not answer. Please try again in a moment.",
+    "gw.media.off": "Speech and images are not available in this app.",
+    "gw.media.long": "This text is too long to read aloud in one go. Please send a shorter part.",
 }
 
 

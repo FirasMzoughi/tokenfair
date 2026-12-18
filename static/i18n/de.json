@@ -215,5 +215,16 @@
 "ad.saved": "Gespeicherte Antworten",
 "ad.checked": "Geprüfte Nachrichten",
 "ad.blocked": "Blockierte Nachrichten",
-"ad.ownreq": "Anfragen mit eigenen Schlüsseln"
+"ad.ownreq": "Anfragen mit eigenen Schlüsseln",
+"ad.f.media": "Sprache und Bilder",
+"ad.f.alerts": "Kontingent-Warnungen",
+"ad.kind.server": "Server-Schlüssel",
+"ad.kind.browser": "Browser-Schlüssel",
+"ad.kind.mobile": "Mobil-Schlüssel",
+"ad.warnat": "Warnt bei",
+"ad.test": "Testwarnung senden",
+"ad.test.ok": "Testwarnung gesendet",
+"ad.test.fail": "Testwarnung fehlgeschlagen",
+"gw.media.off": "Sprache und Bilder sind in dieser App nicht verfügbar.",
+"gw.media.long": "Dieser Text ist zu lang, um ihn auf einmal vorzulesen. Bitte sende einen kürzeren Teil."
 }

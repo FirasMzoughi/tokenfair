@@ -215,5 +215,16 @@
 "ad.saved": "저장된 답변",
 "ad.checked": "검사한 메시지",
 "ad.blocked": "차단한 메시지",
-"ad.ownreq": "개인 키 요청"
+"ad.ownreq": "개인 키 요청",
+"ad.f.media": "음성 및 이미지",
+"ad.f.alerts": "한도 알림",
+"ad.kind.server": "서버 키",
+"ad.kind.browser": "브라우저 키",
+"ad.kind.mobile": "모바일 키",
+"ad.warnat": "알림 기준",
+"ad.test": "테스트 알림 보내기",
+"ad.test.ok": "테스트 알림을 보냈습니다",
+"ad.test.fail": "테스트 알림을 보내지 못했습니다",
+"gw.media.off": "이 앱에서는 음성과 이미지를 사용할 수 없습니다.",
+"gw.media.long": "이 텍스트는 한 번에 소리 내어 읽기에는 너무 깁니다. 더 짧게 나누어 보내 주세요."
 }

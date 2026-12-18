@@ -90,13 +90,16 @@ pub enum Msg {
     ByokRejected,
     ByokLimit,
     ByokFailed,
+    MediaOff,
+    MediaTooLong,
 }
 
 /// Every message, for tests and tools.
-pub const ALL_MSGS: [Msg; 16] = [
+pub const ALL_MSGS: [Msg; 18] = [
     Msg::UserQuota, Msg::AnonQuota, Msg::AppQuota, Msg::RateLimit, Msg::LoginRequired, Msg::SessionInvalid,
     Msg::OriginNotAllowed, Msg::InvalidKey, Msg::ProvidersBusy, Msg::BadRequest, Msg::ContentBlocked,
     Msg::ByokOff, Msg::ByokProvider, Msg::ByokRejected, Msg::ByokLimit, Msg::ByokFailed,
+    Msg::MediaOff, Msg::MediaTooLong,
 ];
 
 impl Msg {
@@ -118,6 +121,8 @@ impl Msg {
             Msg::ByokRejected => "own_key_rejected",
             Msg::ByokLimit => "own_key_limit",
             Msg::ByokFailed => "own_key_provider_down",
+            Msg::MediaOff => "media_not_available",
+            Msg::MediaTooLong => "text_too_long",
         }
     }
 }
@@ -140,6 +145,8 @@ fn key(msg: Msg) -> &'static str {
         Msg::ByokRejected => "gw.byok.rejected",
         Msg::ByokLimit => "gw.byok.limit",
         Msg::ByokFailed => "gw.byok.failed",
+        Msg::MediaOff => "gw.media.off",
+        Msg::MediaTooLong => "gw.media.long",
     }
 }
 
@@ -214,6 +221,8 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::En, Msg::ByokRejected) => "The provider refused your own API key. Check that it is correct and still active.".into(),
         (Lang::En, Msg::ByokLimit) => format!("Your own API key has reached its provider's limit. Please try again in {w}."),
         (Lang::En, Msg::ByokFailed) => "The provider of your own key did not answer. Please try again in a moment.".into(),
+        (Lang::En, Msg::MediaOff) => "Speech and images are not available in this app.".into(),
+        (Lang::En, Msg::MediaTooLong) => "This text is too long to read aloud in one go. Please send a shorter part.".into(),
 
         (Lang::Ar, Msg::UserQuota) => format!("انتهت حصتك اليومية من الذكاء الاصطناعي. تتجدد بعد {w}."),
         (Lang::Ar, Msg::AnonQuota) => format!("انتهت الحصة المجانية للزوار اليوم. سجّل الدخول للحصول على المزيد، أو عد بعد {w}."),
@@ -231,6 +240,8 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::Ar, Msg::ByokRejected) => "رفض المزوّد مفتاح API الخاص بك. تأكد أنه صحيح وما زال فعّالًا.".into(),
         (Lang::Ar, Msg::ByokLimit) => format!("بلغ مفتاح API الخاص بك حدّ مزوّده. حاول مجددًا بعد {w}."),
         (Lang::Ar, Msg::ByokFailed) => "لم يردّ مزوّد مفتاحك. حاول مجددًا بعد قليل.".into(),
+        (Lang::Ar, Msg::MediaOff) => "الصوت والصور غير متاحين في هذا التطبيق.".into(),
+        (Lang::Ar, Msg::MediaTooLong) => "هذا النص أطول من أن يُقرأ بصوت عالٍ دفعة واحدة. أرسل جزءًا أقصر.".into(),
 
         (Lang::Fr, Msg::UserQuota) => format!("Vous avez utilisé votre quota d'IA du jour. Il se renouvelle dans {w}."),
         (Lang::Fr, Msg::AnonQuota) => format!("Le quota gratuit des visiteurs est épuisé pour aujourd'hui. Connectez-vous pour en avoir plus, ou revenez dans {w}."),
@@ -248,6 +259,8 @@ pub fn text(msg: Msg, lang: Lang, wait_secs: Option<i64>) -> String {
         (Lang::Fr, Msg::ByokRejected) => "Le fournisseur a refusé votre propre clé API. Vérifiez qu'elle est correcte et toujours active.".into(),
         (Lang::Fr, Msg::ByokLimit) => format!("Votre propre clé API a atteint la limite de son fournisseur. Réessayez dans {w}."),
         (Lang::Fr, Msg::ByokFailed) => "Le fournisseur de votre clé n'a pas répondu. Réessayez dans un instant.".into(),
+        (Lang::Fr, Msg::MediaOff) => "La voix et les images ne sont pas disponibles dans cette application.".into(),
+        (Lang::Fr, Msg::MediaTooLong) => "Ce texte est trop long pour être lu à voix haute en une fois. Envoyez une partie plus courte.".into(),
         _ => unreachable!("other languages return above"),
     }
 }

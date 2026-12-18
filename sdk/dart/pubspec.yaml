@@ -1,0 +1,13 @@
+name: tokenfair
+description: Client for a Tokenfair gateway. Chat, streaming, speech to text, text to speech and images for Flutter and Dart apps, with a fair daily share per user.
+version: 0.1.0
+repository: https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/dart
+
+environment:
+  sdk: ^3.3.0
+
+dependencies:
+  http: ^1.2.0
+
+dev_dependencies:
+  test: ^1.25.0

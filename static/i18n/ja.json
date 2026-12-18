@@ -215,5 +215,16 @@
 "ad.saved": "保存した回答",
 "ad.checked": "確認したメッセージ",
 "ad.blocked": "ブロックしたメッセージ",
-"ad.ownreq": "自分のキーでのリクエスト"
+"ad.ownreq": "自分のキーでのリクエスト",
+"ad.f.media": "音声と画像",
+"ad.f.alerts": "上限アラート",
+"ad.kind.server": "サーバー用キー",
+"ad.kind.browser": "ブラウザー用キー",
+"ad.kind.mobile": "モバイル用キー",
+"ad.warnat": "警告のしきい値",
+"ad.test": "テストアラートを送信",
+"ad.test.ok": "テストアラートを送信しました",
+"ad.test.fail": "テストアラートの送信に失敗しました",
+"gw.media.off": "このアプリでは音声と画像は使えません。",
+"gw.media.long": "このテキストは一度に読み上げるには長すぎます。短く分けて送ってください。"
 }

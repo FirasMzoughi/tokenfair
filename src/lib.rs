@@ -7,6 +7,7 @@ pub mod cache;
 pub mod config;
 pub mod gateway;
 pub mod i18n;
+pub mod media;
 pub mod moderation;
 pub mod usage;
 mod web;
@@ -116,6 +117,7 @@ pub fn router(st: Arc<AppState>) -> Router {
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/status", get(status))
         .route("/admin/api/stats", get(admin_stats))
+        .route("/admin/api/test-alert", post(test_alert))
         .route("/", get(web::home))
         .route("/playground", get(web::playground))
         .route("/admin", get(web::admin))
@@ -126,7 +128,46 @@ pub fn router(st: Arc<AppState>) -> Router {
         .route("/favicon.svg", get(web::favicon))
         .route("/assets/i18n/{file}", get(web::i18n))
         .layer(DefaultBodyLimit::max(limit))
+        .merge(media_router(&st))
         .with_state(st)
+}
+
+/// Speech-to-text, text-to-speech and images. Audio uploads get their own size limit.
+fn media_router(st: &AppState) -> Router<Arc<AppState>> {
+    use config::MediaKind::*;
+    let up = st.cfg.media.max_upload_bytes.max(st.cfg.server.max_body_bytes);
+    let small = st.cfg.server.max_body_bytes;
+    let mut r = Router::new();
+    for prefix in ["/v1", ""] {
+        r = r
+            .route(
+                &format!("{prefix}/audio/transcriptions"),
+                post(|s, c, h, b| media(s, c, h, b, Transcription)).options(preflight).layer(DefaultBodyLimit::max(up)),
+            )
+            .route(
+                &format!("{prefix}/audio/speech"),
+                post(|s, c, h, b| media(s, c, h, b, Speech)).options(preflight).layer(DefaultBodyLimit::max(small)),
+            )
+            .route(
+                &format!("{prefix}/images/generations"),
+                post(|s, c, h, b| media(s, c, h, b, Image)).options(preflight).layer(DefaultBodyLimit::max(small)),
+            );
+    }
+    r
+}
+
+async fn media(
+    State(st): State<Arc<AppState>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    h: HeaderMap,
+    body: Bytes,
+    kind: config::MediaKind,
+) -> Response {
+    let ip = st.client_ip(&h, peer);
+    let origin = st.cors_origin(&h);
+    let mut r = media::handle(st, kind, h, ip, body).await;
+    gateway::cors(&mut r, origin.as_deref());
+    r
 }
 
 async fn chat(
@@ -151,7 +192,7 @@ async fn preflight(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response {
         hs.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
             HeaderValue::from_static(
-                "authorization, content-type, cache-control, apikey, x-tokenfair-key, x-user-token, x-tokenfair-lang, x-tokenfair-cache, x-tokenfair-provider, x-tokenfair-provider-key, x-stainless-os, x-stainless-lang, x-stainless-arch, x-stainless-runtime, x-stainless-runtime-version, x-stainless-package-version, x-stainless-retry-count, x-stainless-timeout",
+                "authorization, content-type, cache-control, apikey, x-tokenfair-key, x-user-token, x-tokenfair-lang, x-tokenfair-cache, x-tokenfair-provider, x-tokenfair-provider-key, x-tokenfair-device, x-stainless-os, x-stainless-lang, x-stainless-arch, x-stainless-runtime, x-stainless-runtime-version, x-stainless-package-version, x-stainless-retry-count, x-stainless-timeout",
             ),
         );
         hs.insert(header::ACCESS_CONTROL_MAX_AGE, HeaderValue::from_static("600"));
@@ -202,22 +243,46 @@ async fn status(State(st): State<Arc<AppState>>) -> Response {
             "providers": providers,
             "routes": st.cfg.routes.keys().collect::<Vec<_>>(),
             "login": st.jwt.enabled(),
+            "media": media::kinds_on(&st),
         }),
     )
 }
 
-async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response {
+fn admin_ok(st: &AppState, h: &HeaderMap) -> Result<(), Response> {
     let ok = match (&st.cfg.server.admin_key, h.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok())) {
         (Some(k), Some(v)) => v.strip_prefix("Bearer ").is_some_and(|b| auth::same(k, b.trim())),
         _ => false,
     };
-    if !ok {
-        let msg = if st.cfg.server.admin_key.is_none() {
-            "The admin API is off. Set server.admin_key to turn it on."
-        } else {
-            "Wrong admin key."
-        };
-        return gateway::json_response(StatusCode::UNAUTHORIZED, &json!({ "error": { "message": msg } }));
+    if ok {
+        return Ok(());
+    }
+    let msg = if st.cfg.server.admin_key.is_none() {
+        "The admin API is off. Set server.admin_key to turn it on."
+    } else {
+        "Wrong admin key."
+    };
+    Err(gateway::json_response(StatusCode::UNAUTHORIZED, &json!({ "error": { "message": msg } })))
+}
+
+/// Send a test message to each alert channel (admin only).
+async fn test_alert(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response {
+    if let Err(r) = admin_ok(&st, &h) {
+        return r;
+    }
+    let results = alerts::test(&st).await;
+    let channels: Vec<_> = results
+        .iter()
+        .map(|(name, r)| json!({ "channel": name, "ok": r.is_ok(), "error": r.as_ref().err() }))
+        .collect();
+    let code = if channels.is_empty() { StatusCode::BAD_REQUEST } else { StatusCode::OK };
+    let mut r = gateway::json_response(code, &json!({ "configured": !channels.is_empty(), "channels": channels }));
+    r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    r
+}
+
+async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response {
+    if let Err(r) = admin_ok(&st, &h) {
+        return r;
     }
     let t = usage::now();
     let (total_users, top) = st.usage.top_users(100);
@@ -234,14 +299,28 @@ async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response 
         .iter()
         .map(|k| {
             let today = st.usage.user(&format!("{}|app", k.name));
-            json!({ "name": k.name, "kind": if k.kind == KeyKind::Browser { "browser" } else { "server" },
+            json!({ "name": k.name, "kind": k.kind.as_str(),
                     "user_daily_requests": k.user_daily_requests, "user_daily_tokens": k.user_daily_tokens,
                     "anon_daily_requests": k.anon_daily_requests, "app_daily_requests": k.app_daily_requests,
                     "app_daily_tokens": k.app_daily_tokens, "allowed_origins": k.allowed_origins,
                     "requests": today.requests, "tokens": today.tokens,
                     "route": k.route.as_deref().unwrap_or("default"),
                     "style": k.style(&st.cfg.style).is_some(), "cache": st.cfg.cache_on(k),
-                    "moderation": st.cfg.moderation_on(k), "own_keys": st.cfg.byok_on(k) })
+                    "moderation": st.cfg.moderation_on(k), "own_keys": st.cfg.byok_on(k),
+                    "media": st.cfg.media_on(k) })
+        })
+        .collect();
+    let media_providers: Vec<_> = st
+        .cfg
+        .media
+        .providers
+        .iter()
+        .map(|p| {
+            let c = st.usage.provider(&p.counter());
+            let hl = st.usage.health(&p.counter());
+            json!({ "name": p.name, "kind": p.kind.as_str(), "model": p.model, "enabled": p.enabled,
+                    "requests": c.requests, "daily_requests": p.daily_requests,
+                    "cooldown_seconds": (hl.cooldown_until - t).max(0), "last_error": hl.last_error })
         })
         .collect();
     let m = &st.cfg.moderation;
@@ -257,6 +336,10 @@ async fn admin_stats(State(st): State<Arc<AppState>>, h: HeaderMap) -> Response 
                         "cooldown_seconds": (mh.cooldown_until - t).max(0), "last_error": mh.last_error },
         "own_keys": { "enabled": st.cfg.byok.enabled || st.cfg.keys.iter().any(|k| k.byok == Some(true)),
                       "providers": st.cfg.byok.providers, "requests": st.own_key_requests.load(Ordering::Relaxed) },
+        "media": { "enabled": st.cfg.media.enabled || st.cfg.keys.iter().any(|k| k.media == Some(true)),
+                   "user_daily_requests": st.cfg.media.user_daily_requests, "providers": media_providers },
+        "alerts": { "telegram": st.cfg.alerts.telegram_on(), "webhook": st.cfg.alerts.webhook_url.is_some(),
+                    "threshold_percent": st.cfg.alerts.threshold_percent },
     });
     let mut r = gateway::json_response(
         StatusCode::OK,

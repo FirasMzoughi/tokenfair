@@ -148,7 +148,7 @@ pub fn estimate_tokens(chars: usize) -> u64 {
     (chars as u64).div_ceil(4)
 }
 
-fn pick_lang(st: &AppState, h: &HeaderMap, last_user: &str) -> Lang {
+pub(crate) fn pick_lang(st: &AppState, h: &HeaderMap, last_user: &str) -> Lang {
     h.get("x-tokenfair-lang")
         .and_then(|v| v.to_str().ok())
         .and_then(Lang::parse)
@@ -228,36 +228,33 @@ async fn try_provider(st: &AppState, p: &Provider, body: &[u8]) -> Attempt {
         return Attempt::Done(resp);
     }
     let code = status.as_u16();
+    if rest_after_error(st, &p.name, code, resp.headers(), t) {
+        return Attempt::Next;
+    }
+    st.usage.provider_ok(&p.name);
+    let bytes = resp.bytes().await.unwrap_or_default();
+    Attempt::Reject(StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST), bytes)
+}
+
+/// After an error answer: rest the provider (counter `name`) for a while and return
+/// true to try the next one, or return false when the request itself was bad.
+pub(crate) fn rest_after_error(st: &AppState, name: &str, code: u16, h: &HeaderMap, t: i64) -> bool {
     match code {
         429 => {
-            let retry = resp
-                .headers()
+            let retry = h
                 .get(header::RETRY_AFTER)
                 .and_then(|v| v.to_str().ok())
                 .and_then(|v| v.trim().parse::<i64>().ok())
                 .unwrap_or(60)
                 .clamp(1, 3600);
-            st.usage.provider_failed(&p.name, "429 quota or rate limit".into(), Some(retry), t);
-            Attempt::Next
+            st.usage.provider_failed(name, "429 quota or rate limit".into(), Some(retry), t);
         }
-        401 | 403 => {
-            st.usage.provider_failed(&p.name, format!("{code}: key refused"), Some(600), t);
-            Attempt::Next
-        }
-        404 => {
-            st.usage.provider_failed(&p.name, "404: model or URL not found".into(), Some(300), t);
-            Attempt::Next
-        }
-        408 | 500..=599 => {
-            st.usage.provider_failed(&p.name, format!("{code} from provider"), None, t);
-            Attempt::Next
-        }
-        _ => {
-            st.usage.provider_ok(&p.name);
-            let bytes = resp.bytes().await.unwrap_or_default();
-            Attempt::Reject(StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST), bytes)
-        }
+        401 | 403 => st.usage.provider_failed(name, format!("{code}: key refused"), Some(600), t),
+        404 => st.usage.provider_failed(name, "404: model or URL not found".into(), Some(300), t),
+        408 | 500..=599 => st.usage.provider_failed(name, format!("{code} from provider"), None, t),
+        _ => return false,
     }
+    true
 }
 
 /// Counts tokens of a streamed answer and records them when the stream ends,
@@ -331,7 +328,7 @@ impl Drop for StreamMeter {
     }
 }
 
-fn remaining_headers(resp: &mut Response, st: &AppState, caller: &Caller) {
+pub(crate) fn remaining_headers(resp: &mut Response, st: &AppState, caller: &Caller) {
     let (id, lim) = &caller.scopes[0];
     let used = st.usage.user(id);
     let h = resp.headers_mut();
@@ -343,7 +340,7 @@ fn remaining_headers(resp: &mut Response, st: &AppState, caller: &Caller) {
     }
 }
 
-fn header_str<'a>(h: &'a HeaderMap, name: &str) -> Option<&'a str> {
+pub(crate) fn header_str<'a>(h: &'a HeaderMap, name: &str) -> Option<&'a str> {
     h.get(name).and_then(|v| v.to_str().ok()).map(str::trim).filter(|s| !s.is_empty())
 }
 
@@ -556,7 +553,7 @@ pub async fn chat_completions(st: Arc<AppState>, h: HeaderMap, client_ip: String
         && let Err(denied) = st.usage.reserve(&caller.scopes, t) {
         let (msg, wait) = match denied {
             Denied::Minute(_) => (Msg::RateLimit, 60 - t % 60),
-            Denied::Daily(0) if key.kind == crate::config::KeyKind::Browser && !caller.signed_in => {
+            Denied::Daily(0) if key.kind.public() && !caller.signed_in => {
                 (Msg::AnonQuota, secs_to_reset(t))
             }
             Denied::Daily(0) => (Msg::UserQuota, secs_to_reset(t)),
@@ -711,7 +708,7 @@ pub async fn chat_completions(st: Arc<AppState>, h: HeaderMap, client_ip: String
 }
 
 /// One line per request. Keys, messages and personal provider keys are never logged.
-fn log(c: &Caller, provider: &str, status: u16, tokens: u64, started: Instant, note: &str) {
+pub(crate) fn log(c: &Caller, provider: &str, status: u16, tokens: u64, started: Instant, note: &str) {
     let note = if note.is_empty() { String::new() } else { format!(" {note}") };
     eprintln!(
         "[tokenfair] key={} provider={provider} status={status} tokens={tokens} ms={}{note}",

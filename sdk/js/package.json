@@ -1,0 +1,19 @@
+{
+  "name": "tokenfair",
+  "version": "0.1.0",
+  "description": "Client for a Tokenfair gateway: chat, streaming, speech to text, text to speech and images with a fair daily share per user.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["tokenfair", "llm", "gateway", "groq", "gemini", "openai", "free"],
+  "license": "MIT"
+}

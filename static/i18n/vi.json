@@ -215,5 +215,16 @@
 "ad.saved": "Câu trả lời đã lưu",
 "ad.checked": "Tin nhắn đã kiểm tra",
 "ad.blocked": "Tin nhắn bị chặn",
-"ad.ownreq": "Yêu cầu dùng khóa riêng"
+"ad.ownreq": "Yêu cầu dùng khóa riêng",
+"ad.f.media": "Giọng nói và hình ảnh",
+"ad.f.alerts": "Cảnh báo hạn mức",
+"ad.kind.server": "Khóa máy chủ",
+"ad.kind.browser": "Khóa trình duyệt",
+"ad.kind.mobile": "Khóa di động",
+"ad.warnat": "Cảnh báo khi đạt",
+"ad.test": "Gửi cảnh báo thử",
+"ad.test.ok": "Đã gửi cảnh báo thử",
+"ad.test.fail": "Gửi cảnh báo thử thất bại",
+"gw.media.off": "Giọng nói và hình ảnh không có trong ứng dụng này.",
+"gw.media.long": "Văn bản này quá dài để đọc to một lần. Vui lòng gửi phần ngắn hơn."
 }

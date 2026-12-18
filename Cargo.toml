@@ -20,6 +20,7 @@ toml = { version = "1", default-features = false, features = ["parse", "serde"] 
 jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 bytes = "1"
+base64 = "0.23"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }

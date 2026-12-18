@@ -407,11 +407,12 @@ const res = await ai.chat.completions.create(
       }));
       $("#apps").replaceChildren(...(data.keys || []).map((k) => {
         const card = el("article", "pcard");
-        const top = el("div", "pc-top"); const name = el("div"); name.append(el("div", "pc-name", k.name), el("div", "pc-model", `${t("ad.route")}: ${k.route}`));
+        const kind = k.kind ? t("ad.kind." + k.kind) + " · " : "";
+        const top = el("div", "pc-top"); const name = el("div"); name.append(el("div", "pc-name", k.name), el("div", "pc-model", `${kind}${t("ad.route")}: ${k.route}`));
         const full = (k.app_daily_requests && k.requests >= k.app_daily_requests) || (k.app_daily_tokens && k.tokens >= k.app_daily_tokens);
         const b = el("span", "badge " + (full ? "bad" : "ok")); b.append(el("span", "dot " + (full ? "bad" : "ok")), document.createTextNode(full ? t("ad.full") : t("ad.ok")));
         top.append(name, b); card.append(top, metric(t("ad.th.req"), k.requests, k.app_daily_requests), metric(t("ad.th.tok"), k.tokens, k.app_daily_tokens));
-        const on = [["style", "ad.f.style"], ["cache", "ad.f.cache"], ["moderation", "ad.f.mod"], ["own_keys", "ad.f.byok"]].filter(([f]) => k[f]).map(([, l]) => t(l));
+        const on = [["style", "ad.f.style"], ["cache", "ad.f.cache"], ["moderation", "ad.f.mod"], ["own_keys", "ad.f.byok"], ["media", "ad.f.media"]].filter(([f]) => k[f]).map(([, l]) => t(l));
         if (on.length) card.append(el("div", "pc-model", on.join(" · ")));
         return card;
       }));
@@ -425,6 +426,28 @@ const res = await ai.chat.completions.create(
       if (f.cache && f.cache.enabled) extras.push(fcard(t("ad.f.cache"), dur(f.cache.ttl_secs), [fact(t("ad.hits"), fmt(f.cache.hits)), fact(t("ad.saved"), fmt(f.cache.entries))]));
       if (f.moderation && f.moderation.enabled) extras.push(fcard(t("ad.f.mod"), f.moderation.model, [metric(t("ad.checked"), f.moderation.requests, f.moderation.daily_requests), fact(t("ad.blocked"), fmt(f.moderation.blocked))], f.moderation.last_error));
       if (f.own_keys && f.own_keys.enabled) extras.push(fcard(t("ad.f.byok"), (f.own_keys.providers || []).join(", "), [fact(t("ad.ownreq"), fmt(f.own_keys.requests))]));
+      if (f.media && f.media.enabled) {
+        const mp = (f.media.providers || []).filter((p) => p.enabled);
+        const kinds = [...new Set(mp.map((p) => p.kind))].join(", ");
+        const err = mp.map((p) => p.last_error && `${p.name}: ${p.last_error}`).filter(Boolean).join("\n");
+        extras.push(fcard(t("ad.f.media"), kinds, mp.map((p) => metric(p.name, p.requests, p.daily_requests)), err));
+      }
+      if (f.alerts && (f.alerts.telegram || f.alerts.webhook)) {
+        const ch = [f.alerts.telegram && "Telegram", f.alerts.webhook && "Webhook"].filter(Boolean).join(" · ");
+        const card = fcard(t("ad.f.alerts"), ch, [fact(t("ad.warnat"), f.alerts.threshold_percent + "%")]);
+        const btn = el("button", "btn btn-ghost btn-sm", t("ad.test")); btn.type = "button";
+        const out = el("div", "pc-model");
+        btn.addEventListener("click", async () => {
+          btn.disabled = true; out.textContent = "…";
+          try {
+            const r = await fetch("/admin/api/test-alert", { method: "POST", headers: { Authorization: "Bearer " + key }, cache: "no-store" });
+            const j = await r.json().catch(() => ({}));
+            out.textContent = (j.channels || []).map((c) => `${c.channel}: ${c.ok ? t("ad.test.ok") : t("ad.test.fail") + (c.error ? ` (${c.error})` : "")}`).join(" · ") || t("ad.test.fail");
+          } catch { out.textContent = t("ad.test.fail"); }
+          btn.disabled = false;
+        });
+        card.append(btn, out); extras.push(card);
+      }
       $("#extras").replaceChildren(...extras); $("#extras-sec").classList.toggle("hidden", !extras.length);
       const top = [...data.top_users].sort((a, b) => b.requests - a.requests || b.tokens - a.tokens), max = Math.max(1, ...top.map((u) => u.requests)), shown = showAll ? top : top.slice(0, 8);
       $("#users").replaceChildren(...(top.length ? shown.map((u, i) => {

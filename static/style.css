@@ -433,7 +433,7 @@ details.side-box:not([open]) { gap: 0; }
 .pc-m { display: grid; gap: 7px; }
 .pc-m .row { justify-content: space-between; font-size: 13.5px; color: var(--tx2); }
 .pc-m .row b { font: 650 13.5px var(--mono); color: var(--tx); }
-.pc-err { font-size: 13px; color: var(--bad); background: var(--bad-soft); padding: 8px 10px; border-radius: 10px; overflow-wrap: anywhere; }
+.pc-err { white-space: pre-line; font-size: 13px; color: var(--bad); background: var(--bad-soft); padding: 8px 10px; border-radius: 10px; overflow-wrap: anywhere; }
 .card { border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
 .table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .table th { text-align: start; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); font-weight: 650; padding: 14px 18px; background: var(--bg2); border-bottom: 1px solid var(--line); }

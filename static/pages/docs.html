@@ -44,8 +44,8 @@
 <p>Tokenfair is one small program that sits between your app and free AI providers. Your app talks to it like it talks to OpenAI. Tokenfair picks a provider that still has quota, counts what each person uses, and stops a person politely when their daily share is used.</p>
 <div class="doc-cards"><a class="doc-card" href="/self-host"><b>1. Run it</b><span>On a free Oracle server, or any Linux box with Docker.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/keys"><b>2. Add free keys</b><span>Step by step for Groq, Gemini, Cloudflare, OpenRouter, Mistral.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/lovable"><b>3. Connect your app</b><span>One line for Lovable and Bolt, or the OpenAI SDK.</span><i aria-hidden="true">→</i></a></div>
 <h2 id="keys">Tokenfair keys</h2>
-<p>Your apps never see the providers' keys. They use Tokenfair's own keys, which <code>./install.sh</code> creates in <code>.env</code>. Make more with <code>tokenfair keygen server</code> or <code>tokenfair keygen browser</code>.</p>
-<div class="doc-table"><table><thead><tr><th>Key</th><th>Starts with</th><th>Where it goes</th><th>Who it counts</th></tr></thead><tbody><tr><td>Server key</td><td><code>tf_sk_</code></td><td>Your backend only</td><td>The user id you send in <code>X-Tokenfair-User</code></td></tr><tr><td>Browser key</td><td><code>tf_pk_</code></td><td>Safe in a web page</td><td>Signed-in Supabase users, or each visitor by IP</td></tr></tbody></table></div>
+<p>Your apps never see the providers' keys. They use Tokenfair's own keys, which <code>./install.sh</code> creates in <code>.env</code>. Make more with <code>tokenfair keygen server</code>, <code>browser</code> or <code>mobile</code>.</p>
+<div class="doc-table"><table><thead><tr><th>Key</th><th>Starts with</th><th>Where it goes</th><th>Who it counts</th></tr></thead><tbody><tr><td>Server key</td><td><code>tf_sk_</code></td><td>Your backend only</td><td>The user id you send in <code>X-Tokenfair-User</code></td></tr><tr><td>Browser key</td><td><code>tf_pk_</code></td><td>Safe in a web page</td><td>Signed-in Supabase users, or each visitor by IP</td></tr><tr><td>Mobile key</td><td><code>tf_mk_</code></td><td>In a phone app</td><td>Signed-in users, or each install by its <code>X-Tokenfair-Device</code> id</td></tr></tbody></table></div>
 <p>A browser key only works from the sites in its <code>allowed_origins</code>. Add your app's domain before you use it:</p>
 <div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div><pre id="c1" dir="ltr">[[keys]]
 name = &quot;web&quot;
@@ -63,9 +63,41 @@ app_daily_requests = 3000    # the whole app</pre></div>
   // streaming, with history:
   await tokenfair.chat(messages, { onToken: (t) =&gt; out.textContent += t });
 &lt;/script&gt;</pre></div>
+<h2 id="mobile">From a phone app</h2>
+<p>Phone apps send no <code>Origin</code>, so a browser key can't work there. Use a mobile key instead. It is refused when a website sends an <code>Origin</code>, so it can't be copied into a web page. Because anyone can pull a key out of an app, keep <code>require_login = true</code> and an app cap. Without login, the app sends a random id saved once per install in <code>X-Tokenfair-Device</code>, and each install gets the visitor share.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c3" data-i18n="copy">Copy</button></div><pre id="c3" dir="ltr">[[keys]]
+name = &quot;phone&quot;
+key = &quot;${TOKENFAIR_MOBILE_KEY}&quot;
+kind = &quot;mobile&quot;
+require_login = true         # only signed-in users; safest for an app anyone can download
+user_daily_requests = 30
+app_daily_requests = 3000</pre></div>
+<p>The Flutter library in <a href="https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/dart" rel="noopener">sdk/dart</a> does the headers, streaming and errors for you:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Dart</span><button class="copy" type="button" data-copy="c4" data-i18n="copy">Copy</button></div><pre id="c4" dir="ltr">import &#x27;package:tokenfair/tokenfair.dart&#x27;;
+
+final ai = Tokenfair(
+  baseUrl: &#x27;https://ai.example.com&#x27;,
+  key: &#x27;tf_mk_your_mobile_key&#x27;,
+  userToken: () =&gt; Supabase.instance.client.auth.currentSession?.accessToken,
+);
+
+try {
+  final reply = await ai.chat(&#x27;Hello!&#x27;);
+  await for (final piece in ai.chatStream(&#x27;Write a poem&#x27;)) { /* show piece */ }
+} on TokenfairException catch (e) {
+  showSnackBar(e.message);   // ready to show, in the user&#x27;s language
+}</pre></div>
+<p>For React Native, browsers and Node there is the same library in JavaScript, in <a href="https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/js" rel="noopener">sdk/js</a>:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">JavaScript</span><button class="copy" type="button" data-copy="c5" data-i18n="copy">Copy</button></div><pre id="c5" dir="ltr">import { Tokenfair, TokenfairError } from &quot;tokenfair&quot;;   // sdk/js
+
+const ai = new Tokenfair({ baseUrl: &quot;https://ai.example.com&quot;, key: &quot;tf_mk_...&quot;, deviceId: savedId });
+const reply = await ai.chat(&quot;Hello!&quot;);
+const text = await ai.transcribe(recording, { language: &quot;ar&quot; });
+const { audio } = await ai.speak(&quot;مرحبا بك&quot;);
+const { dataUrl } = await ai.image(&quot;a red fox in the snow&quot;);</pre></div>
 <h2 id="server">From your backend</h2>
 <p>Any OpenAI SDK works. Point it at your Tokenfair address and send your own user id in <code>X-Tokenfair-User</code>.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c3" data-i18n="copy">Copy</button></div><pre id="c3" dir="ltr">import OpenAI from &quot;openai&quot;;
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c6" data-i18n="copy">Copy</button></div><pre id="c6" dir="ltr">import OpenAI from &quot;openai&quot;;
 
 const ai = new OpenAI({
   baseURL: &quot;https://ai.example.com/v1&quot;,
@@ -77,7 +109,7 @@ const r = await ai.chat.completions.create({
   model: &quot;auto&quot;,
   messages: [{ role: &quot;user&quot;, content: &quot;Hello!&quot; }],
 });</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c4" data-i18n="copy">Copy</button></div><pre id="c4" dir="ltr">from openai import OpenAI
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c7" data-i18n="copy">Copy</button></div><pre id="c7" dir="ltr">from openai import OpenAI
 
 ai = OpenAI(base_url=&quot;https://ai.example.com/v1&quot;, api_key=os.environ[&quot;TOKENFAIR_KEY&quot;])
 r = ai.chat.completions.create(
@@ -85,7 +117,7 @@ r = ai.chat.completions.create(
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello!&quot;}],
     extra_headers={&quot;X-Tokenfair-User&quot;: user_id},
 )</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c5" data-i18n="copy">Copy</button></div><pre id="c5" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c8" data-i18n="copy">Copy</button></div><pre id="c8" dir="ltr">curl https://ai.example.com/v1/chat/completions \
   -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; \
   -H &quot;X-Tokenfair-User: user-42&quot; \
   -H &quot;Content-Type: application/json&quot; \
@@ -97,7 +129,7 @@ r = ai.chat.completions.create(
 <p>Send <code>"model": "auto"</code> and Tokenfair tries the providers in the <code>default</code> route, in order. Prompts written mostly in Arabic use the <code>arabic</code> route. You can also ask for a route by name (<code>"fast"</code>) or one provider (<code>"gemini"</code>).</p>
 <h2 id="limits">When a share runs out</h2>
 <p>People never see a bare 429. Tokenfair answers with a short message in their language and the time it renews. With <code>quota_reply = "message"</code> on a browser key, the notice arrives as a normal chat reply. Otherwise it is an error like this:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c6" data-i18n="copy">Copy</button></div><pre id="c6" dir="ltr">{
+<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c9" data-i18n="copy">Copy</button></div><pre id="c9" dir="ltr">{
   &quot;error&quot;: {
     &quot;code&quot;: &quot;user_daily_limit&quot;,
     &quot;message&quot;: &quot;You&#x27;ve used today&#x27;s AI allowance. It renews in 3 hours and 12 minutes.&quot;,
@@ -106,17 +138,80 @@ r = ai.chat.completions.create(
   }
 }</pre></div>
 <p>The language comes from <code>X-Tokenfair-Lang</code>, then the browser's language, then the prompt itself. Every reply carries <code>X-Tokenfair-Requests-Remaining</code> and <code>X-Tokenfair-Provider</code>.</p>
-<h2 id="alerts">Telegram alerts</h2>
-<p>Create a bot with @BotFather, send it one message, and fill in the two values. Tokenfair writes to you when a provider has used 80% of its day, with the time it will run out at the current pace.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c7" data-i18n="copy">Copy</button></div><pre id="c7" dir="ltr">[alerts]
+<h2 id="media">Speech and images</h2>
+<p>Turn on <code>[media]</code> to add three endpoints in OpenAI's shapes, so OpenAI's own libraries work with them: <code>/v1/audio/transcriptions</code> turns a recording into text, <code>/v1/audio/speech</code> reads text aloud, and <code>/v1/images/generations</code> makes a picture. They use the same keys, shares, content filter and fallback as chat, plus their own daily share per user.</p>
+<div class="doc-table"><table><thead><tr><th>What</th><th>Free source (checked 18 December 2026)</th><th>Free limit</th></tr></thead><tbody><tr><td>Speech to text</td><td>Groq <code>whisper-large-v3-turbo</code></td><td>100 a day, 10 a minute</td></tr><tr><td>Speech to text, fallback</td><td>Cloudflare <code>whisper-large-v3-turbo</code></td><td>About 47 neurons a minute of audio</td></tr><tr><td>Text to speech</td><td>Groq Orpheus, English and Saudi Arabic voices</td><td>100 a day, 3,600 characters a day, 200 a request, WAV</td></tr><tr><td>Images</td><td>Cloudflare <code>flux-1-schnell</code></td><td>About 58 neurons an image, from 10,000 a day</td></tr></tbody></table></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c10" data-i18n="copy">Copy</button></div><pre id="c10" dir="ltr">[media]
+enabled = true
+user_daily_requests = 20      # each user&#x27;s speech and image requests a day
+
+[[media.providers]]
+name = &quot;groq-whisper&quot;
+kind = &quot;transcription&quot;
+base_url = &quot;https://api.groq.com/openai/v1&quot;
+api_key = &quot;${GROQ_API_KEY}&quot;
+model = &quot;whisper-large-v3-turbo&quot;
+daily_requests = 100
+rpm = 10
+
+[[media.providers]]
+name = &quot;groq-voice-ar&quot;
+kind = &quot;speech&quot;
+base_url = &quot;https://api.groq.com/openai/v1&quot;
+api_key = &quot;${GROQ_API_KEY}&quot;
+model = &quot;canopylabs/orpheus-arabic-saudi&quot;
+lang = &quot;ar&quot;                   # used for Arabic text only
+voice = &quot;noura&quot;
+response_format = &quot;wav&quot;
+max_input_chars = 200
+daily_requests = 100
+
+[[media.providers]]
+name = &quot;cloudflare-flux&quot;
+kind = &quot;image&quot;
+api = &quot;cloudflare&quot;
+base_url = &quot;https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai&quot;
+api_key = &quot;${CLOUDFLARE_API_TOKEN}&quot;
+model = &quot;@cf/black-forest-labs/flux-1-schnell&quot;
+daily_requests = 40</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c11" data-i18n="copy">Copy</button></div><pre id="c11" dir="ltr"># speech to text
+curl https://ai.example.com/v1/audio/transcriptions \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -F file=@note.m4a -F language=ar
+
+# text to speech (WAV)
+curl https://ai.example.com/v1/audio/speech -o hello.wav \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;input&quot;:&quot;مرحبا بك&quot;}&#x27;
+
+# image (base64 JPEG in data[0].b64_json)
+curl https://ai.example.com/v1/images/generations \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;prompt&quot;:&quot;a red fox in the snow&quot;}&#x27;</pre></div>
+<p>Arabic text goes to a voice with <code>lang = "ar"</code>, other text to the rest. Text longer than every voice allows gets a clear message (<code>text_too_long</code>). Cloudflare's chat, Whisper and FLUX share the same 10,000 free neurons a day, so lower the chat provider's <code>daily_requests</code> when you add them. Cloudflare's own text to speech model was retired, so speech uses Groq.</p>
+<h2 id="alerts">Alerts before a provider runs out</h2>
+<p>Tokenfair writes to you once a day per provider when it has used 80% of its day, or sooner when the pace says it will run out before midnight. Use Telegram (create a bot with @BotFather, send it one message, fill in the two values), a webhook, or both.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c12" data-i18n="copy">Copy</button></div><pre id="c12" dir="ltr">[alerts]
 telegram_bot_token = &quot;${TELEGRAM_BOT_TOKEN}&quot;
 telegram_chat_id = &quot;${TELEGRAM_CHAT_ID}&quot;
+webhook_url = &quot;${ALERT_WEBHOOK_URL}&quot;   # Discord, Slack, ntfy.sh or any JSON URL
 threshold_percent = 80</pre></div>
+<p>A Discord or Slack incoming webhook gets a chat message, an <a href="https://ntfy.sh" rel="noopener">ntfy</a> topic gets a phone notification, and any other URL gets this JSON:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">POST webhook_url</span><button class="copy" type="button" data-copy="c13" data-i18n="copy">Copy</button></div><pre id="c13" dir="ltr">{
+  &quot;source&quot;: &quot;tokenfair&quot;,
+  &quot;event&quot;: &quot;near_limit&quot;,
+  &quot;text&quot;: &quot;⚠️ Tokenfair: groq-voice-en has used 80 of 100 daily requests (80%)...&quot;,
+  &quot;provider&quot;: &quot;groq-voice-en&quot;,
+  &quot;limit&quot;: &quot;requests&quot;,
+  &quot;used&quot;: 80,
+  &quot;daily_limit&quot;: 100,
+  &quot;runs_out_in_seconds&quot;: 5400
+}</pre></div>
+<p>Check that it works with <code>tokenfair alert-test</code>, or the <b>Send test alert</b> button on <a href="/admin">/admin</a>.</p>
 <h2 id="dashboard">Dashboard and status</h2>
 <p><a href="/admin">/admin</a> shows today's requests, tokens, people and each provider, with the admin key from <code>.env</code>. <a href="/status">/status</a> is a public page that shows whether the gateway and its providers are ready, without any numbers about your users.</p>
 <h2 id="upstream">On top of LiteLLM or FreeLLMAPI</h2>
 <p>Already run a gateway? Add it as one provider. Tokenfair keeps doing the per-user shares and messages, and your gateway keeps doing what it does.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c8" data-i18n="copy">Copy</button></div><pre id="c8" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c14" data-i18n="copy">Copy</button></div><pre id="c14" dir="ltr">[[providers]]
 name = &quot;litellm&quot;
 base_url = &quot;http://litellm:4000/v1&quot;
 api_key = &quot;${LITELLM_KEY}&quot;
@@ -124,7 +219,7 @@ model = &quot;my-model-group&quot;</pre></div>
 <h2 id="extras">Extras for your apps</h2>
 <p>Four optional sections, each off until you turn it on. Every app can switch them for itself in its own <code>[[keys]]</code> block.</p>
 <div class="doc-table"><table><thead><tr><th>Section</th><th>What it does</th></tr></thead><tbody><tr><td><code>[cache]</code></td><td>The same question to the same app is answered from memory for <code>ttl_secs</code>. No provider quota is spent and the user's share is not used. Answers live in memory only, never on disk. A client skips it with <code>X-Tokenfair-Cache: off</code>.</td></tr><tr><td><code>[style]</code></td><td>One <code>system_prompt</code> in front of every conversation, so replies sound alike whichever provider answers. An app can set its own, or <code>""</code> for none.</td></tr><tr><td><code>[moderation]</code></td><td>Each message is checked by Groq's free <code>openai/gpt-oss-safeguard-20b</code> before any provider sees it. Harmful requests get a clear refusal with the code <code>content_blocked</code>. It turns itself off when the Groq key is empty, and lets messages through when the check can't run unless <code>on_unavailable = "block"</code>.</td></tr><tr><td><code>[byok]</code></td><td>A user can send their own provider key. Their requests skip every free share and cost you nothing. The key is passed on to that provider only, and never logged or stored.</td></tr></tbody></table></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c9" data-i18n="copy">Copy</button></div><pre id="c9" dir="ltr">[cache]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c15" data-i18n="copy">Copy</button></div><pre id="c15" dir="ltr">[cache]
 enabled = true          # same question, same app: answered from memory
 ttl_secs = 3600
 
@@ -147,7 +242,7 @@ route = &quot;fast&quot;          # what &quot;auto&quot; means for this app
 system_prompt = &quot;You help customers of a shoe shop.&quot;
 moderation = false</pre></div>
 <p>Each app has its own key and daily caps, and now its own <code>route</code> and extras too. The dashboard shows how much of its day each app has used. A user's own key goes in two headers:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c10" data-i18n="copy">Copy</button></div><pre id="c10" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c16" data-i18n="copy">Copy</button></div><pre id="c16" dir="ltr">curl https://ai.example.com/v1/chat/completions \
   -H &quot;Authorization: Bearer tf_sk_...&quot; \
   -H &quot;X-Tokenfair-Provider: groq&quot; \
   -H &quot;X-Tokenfair-Provider-Key: gsk_the_users_own_key&quot; \
@@ -161,10 +256,10 @@ moderation = false</pre></div>
 <p>Tokenfair برنامج صغير واحد يقف بين تطبيقك ومزودي الذكاء الاصطناعي المجانيين. يكلّمه تطبيقك كما يكلّم OpenAI. يختار Tokenfair مزودًا بقيت له حصة، ويعدّ ما يستعمله كل شخص، ويوقف الشخص بلطف حين تنتهي حصته اليومية.</p>
 <div class="doc-cards"><a class="doc-card" href="/self-host"><b>١. شغّله</b><span>على خادم Oracle المجاني، أو أي خادم Linux عليه Docker.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/keys"><b>٢. أضف المفاتيح المجانية</b><span>خطوة بخطوة لـ Groq وGemini وCloudflare وOpenRouter وMistral.</span><i aria-hidden="true">→</i></a><a class="doc-card" href="/lovable"><b>٣. اربط تطبيقك</b><span>سطر واحد لـ Lovable وBolt، أو مكتبة OpenAI.</span><i aria-hidden="true">→</i></a></div>
 <h2 id="keys">مفاتيح Tokenfair</h2>
-<p>تطبيقاتك لا ترى مفاتيح المزودين أبدًا. تستعمل مفاتيح Tokenfair الخاصة، التي يصنعها <code>./install.sh</code> في ملف <code>.env</code>. اصنع المزيد بالأمر <code>tokenfair keygen server</code> أو <code>tokenfair keygen browser</code>.</p>
-<div class="doc-table"><table><thead><tr><th>المفتاح</th><th>يبدأ بـ</th><th>مكانه</th><th>من يُحسب</th></tr></thead><tbody><tr><td>مفتاح الخادم</td><td><code>tf_sk_</code></td><td>خادمك فقط</td><td>معرّف المستخدم الذي ترسله في <code>X-Tokenfair-User</code></td></tr><tr><td>مفتاح المتصفح</td><td><code>tf_pk_</code></td><td>آمن داخل صفحة الويب</td><td>مستخدمو Supabase المسجلون، أو كل زائر حسب عنوان IP</td></tr></tbody></table></div>
+<p>تطبيقاتك لا ترى مفاتيح المزودين أبدًا. تستعمل مفاتيح Tokenfair الخاصة، التي يصنعها <code>./install.sh</code> في ملف <code>.env</code>. اصنع المزيد بالأمر <code>tokenfair keygen server</code> أو <code>browser</code> أو <code>mobile</code>.</p>
+<div class="doc-table"><table><thead><tr><th>المفتاح</th><th>يبدأ بـ</th><th>مكانه</th><th>من يُحسب</th></tr></thead><tbody><tr><td>مفتاح الخادم</td><td><code>tf_sk_</code></td><td>خادمك فقط</td><td>معرّف المستخدم الذي ترسله في <code>X-Tokenfair-User</code></td></tr><tr><td>مفتاح المتصفح</td><td><code>tf_pk_</code></td><td>آمن داخل صفحة الويب</td><td>مستخدمو Supabase المسجلون، أو كل زائر حسب عنوان IP</td></tr><tr><td>مفتاح الهاتف</td><td><code>tf_mk_</code></td><td>داخل تطبيق الهاتف</td><td>المستخدمون المسجلون، أو كل تثبيت حسب معرّفه في <code>X-Tokenfair-Device</code></td></tr></tbody></table></div>
 <p>مفتاح المتصفح لا يعمل إلا من المواقع المكتوبة في <code>allowed_origins</code>. أضف نطاق تطبيقك قبل استعماله:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c11" data-i18n="copy">نسخ</button></div><pre id="c11" dir="ltr">[[keys]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c17" data-i18n="copy">نسخ</button></div><pre id="c17" dir="ltr">[[keys]]
 name = &quot;web&quot;
 key = &quot;${TOKENFAIR_BROWSER_KEY}&quot;
 kind = &quot;browser&quot;
@@ -174,15 +269,47 @@ anon_daily_requests = 5      # each visitor who is not signed in
 app_daily_requests = 3000    # the whole app</pre></div>
 <h2 id="browser">من صفحة ويب</h2>
 <p>أضف السكربت مرة واحدة. يجد مستخدم Supabase المسجّل وحده ويرسل جلسته، فيأخذ كل شخص حصته الخاصة.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">index.html</span><button class="copy" type="button" data-copy="c12" data-i18n="copy">نسخ</button></div><pre id="c12" dir="ltr">&lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
+<div class="doc-code"><div class="doc-code-h"><span class="mono">index.html</span><button class="copy" type="button" data-copy="c18" data-i18n="copy">نسخ</button></div><pre id="c18" dir="ltr">&lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
   const reply = await tokenfair.chat(&quot;Write a welcome message&quot;);
   // streaming, with history:
   await tokenfair.chat(messages, { onToken: (t) =&gt; out.textContent += t });
 &lt;/script&gt;</pre></div>
+<h2 id="mobile">من تطبيق هاتف</h2>
+<p>تطبيقات الهاتف لا ترسل <code>Origin</code>، لذلك لا يعمل فيها مفتاح المتصفح. استعمل مفتاح الهاتف بدلًا منه. يُرفض هذا المفتاح إذا أرسل موقع ويب <code>Origin</code>، فلا يمكن نسخه إلى صفحة ويب. ولأن أي شخص يستطيع استخراج المفتاح من التطبيق، أبقِ <code>require_login = true</code> وحدًا للتطبيق كله. ودون تسجيل دخول، يرسل التطبيق معرّفًا عشوائيًا يحفظه مرة واحدة لكل تثبيت في <code>X-Tokenfair-Device</code>، فيأخذ كل تثبيت حصة الزائر.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c19" data-i18n="copy">نسخ</button></div><pre id="c19" dir="ltr">[[keys]]
+name = &quot;phone&quot;
+key = &quot;${TOKENFAIR_MOBILE_KEY}&quot;
+kind = &quot;mobile&quot;
+require_login = true         # only signed-in users; safest for an app anyone can download
+user_daily_requests = 30
+app_daily_requests = 3000</pre></div>
+<p>مكتبة Flutter في <a href="https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/dart" rel="noopener">sdk/dart</a> ترسل الترويسات وتتولى البث والأخطاء عنك:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Dart</span><button class="copy" type="button" data-copy="c20" data-i18n="copy">نسخ</button></div><pre id="c20" dir="ltr">import &#x27;package:tokenfair/tokenfair.dart&#x27;;
+
+final ai = Tokenfair(
+  baseUrl: &#x27;https://ai.example.com&#x27;,
+  key: &#x27;tf_mk_your_mobile_key&#x27;,
+  userToken: () =&gt; Supabase.instance.client.auth.currentSession?.accessToken,
+);
+
+try {
+  final reply = await ai.chat(&#x27;Hello!&#x27;);
+  await for (final piece in ai.chatStream(&#x27;Write a poem&#x27;)) { /* show piece */ }
+} on TokenfairException catch (e) {
+  showSnackBar(e.message);   // ready to show, in the user&#x27;s language
+}</pre></div>
+<p>ولـ React Native والمتصفح وNode المكتبة نفسها بلغة JavaScript في <a href="https://github.com/FirasMzoughi/tokenfair/tree/main/sdk/js" rel="noopener">sdk/js</a>:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">JavaScript</span><button class="copy" type="button" data-copy="c21" data-i18n="copy">نسخ</button></div><pre id="c21" dir="ltr">import { Tokenfair, TokenfairError } from &quot;tokenfair&quot;;   // sdk/js
+
+const ai = new Tokenfair({ baseUrl: &quot;https://ai.example.com&quot;, key: &quot;tf_mk_...&quot;, deviceId: savedId });
+const reply = await ai.chat(&quot;Hello!&quot;);
+const text = await ai.transcribe(recording, { language: &quot;ar&quot; });
+const { audio } = await ai.speak(&quot;مرحبا بك&quot;);
+const { dataUrl } = await ai.image(&quot;a red fox in the snow&quot;);</pre></div>
 <h2 id="server">من خادمك</h2>
 <p>أي مكتبة OpenAI تعمل. وجّهها إلى عنوان Tokenfair وأرسل معرّف المستخدم في <code>X-Tokenfair-User</code>.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c13" data-i18n="copy">نسخ</button></div><pre id="c13" dir="ltr">import OpenAI from &quot;openai&quot;;
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Node.js</span><button class="copy" type="button" data-copy="c22" data-i18n="copy">نسخ</button></div><pre id="c22" dir="ltr">import OpenAI from &quot;openai&quot;;
 
 const ai = new OpenAI({
   baseURL: &quot;https://ai.example.com/v1&quot;,
@@ -194,7 +321,7 @@ const r = await ai.chat.completions.create({
   model: &quot;auto&quot;,
   messages: [{ role: &quot;user&quot;, content: &quot;Hello!&quot; }],
 });</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c14" data-i18n="copy">نسخ</button></div><pre id="c14" dir="ltr">from openai import OpenAI
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Python</span><button class="copy" type="button" data-copy="c23" data-i18n="copy">نسخ</button></div><pre id="c23" dir="ltr">from openai import OpenAI
 
 ai = OpenAI(base_url=&quot;https://ai.example.com/v1&quot;, api_key=os.environ[&quot;TOKENFAIR_KEY&quot;])
 r = ai.chat.completions.create(
@@ -202,7 +329,7 @@ r = ai.chat.completions.create(
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello!&quot;}],
     extra_headers={&quot;X-Tokenfair-User&quot;: user_id},
 )</pre></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c15" data-i18n="copy">نسخ</button></div><pre id="c15" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c24" data-i18n="copy">نسخ</button></div><pre id="c24" dir="ltr">curl https://ai.example.com/v1/chat/completions \
   -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; \
   -H &quot;X-Tokenfair-User: user-42&quot; \
   -H &quot;Content-Type: application/json&quot; \
@@ -214,7 +341,7 @@ r = ai.chat.completions.create(
 <p>أرسل <code>"model": "auto"</code> فيجرب Tokenfair مزودي مسار <code>default</code> بالترتيب. الطلبات المكتوبة بالعربية في أغلبها تذهب إلى مسار <code>arabic</code>. ويمكنك طلب مسار باسمه (<code>"fast"</code>) أو مزود واحد (<code>"gemini"</code>).</p>
 <h2 id="limits">حين تنتهي الحصة</h2>
 <p>لا يرى أحد الخطأ 429 وحده. يجيب Tokenfair برسالة قصيرة بلغة الشخص مع وقت تجدد الحصة. ومع <code>quota_reply = "message"</code> في مفتاح المتصفح، تصل الرسالة كرد عادي في المحادثة. وإلا فهي خطأ بهذا الشكل:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c16" data-i18n="copy">نسخ</button></div><pre id="c16" dir="ltr">{
+<div class="doc-code"><div class="doc-code-h"><span class="mono">HTTP 429</span><button class="copy" type="button" data-copy="c25" data-i18n="copy">نسخ</button></div><pre id="c25" dir="ltr">{
   &quot;error&quot;: {
     &quot;code&quot;: &quot;user_daily_limit&quot;,
     &quot;message&quot;: &quot;You&#x27;ve used today&#x27;s AI allowance. It renews in 3 hours and 12 minutes.&quot;,
@@ -223,17 +350,80 @@ r = ai.chat.completions.create(
   }
 }</pre></div>
 <p>اللغة تؤخذ من <code>X-Tokenfair-Lang</code>، ثم من لغة المتصفح، ثم من نص الطلب نفسه. وكل رد يحمل <code>X-Tokenfair-Requests-Remaining</code> و<code>X-Tokenfair-Provider</code>.</p>
-<h2 id="alerts">تنبيهات تيليغرام</h2>
-<p>أنشئ بوتًا عبر ‎@BotFather، وأرسل له رسالة واحدة، واملأ القيمتين. يراسلك Tokenfair حين يستعمل مزود 80% من حصة يومه، مع الوقت الذي ستنفد فيه بهذه الوتيرة.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c17" data-i18n="copy">نسخ</button></div><pre id="c17" dir="ltr">[alerts]
+<h2 id="media">الصوت والصور</h2>
+<p>شغّل <code>[media]</code> لتضيف ثلاث نقاط اتصال بصيغ OpenAI، فتعمل معها مكتبات OpenAI نفسها: <code>/v1/audio/transcriptions</code> يحوّل التسجيل إلى نص، و<code>/v1/audio/speech</code> يقرأ النص بصوت، و<code>/v1/images/generations</code> يصنع صورة. تستعمل المفاتيح والحصص وفلتر المحتوى والانتقال بين المزودين كما في المحادثة، ولها حصة يومية خاصة لكل مستخدم.</p>
+<div class="doc-table"><table><thead><tr><th>ماذا</th><th>المصدر المجاني (فُحص يوم 18 ديسمبر 2026)</th><th>الحد المجاني</th></tr></thead><tbody><tr><td>تحويل الكلام إلى نص</td><td>Groq <code>whisper-large-v3-turbo</code></td><td>100 في اليوم، 10 في الدقيقة</td></tr><tr><td>تحويل الكلام إلى نص، احتياطي</td><td>Cloudflare <code>whisper-large-v3-turbo</code></td><td>نحو 47 وحدة لكل دقيقة صوت</td></tr><tr><td>قراءة النص بصوت</td><td>أصوات Orpheus من Groq بالإنجليزية والعربية السعودية</td><td>100 في اليوم، 3,600 حرف في اليوم، 200 لكل طلب، بصيغة WAV</td></tr><tr><td>الصور</td><td>Cloudflare <code>flux-1-schnell</code></td><td>نحو 58 وحدة للصورة، من 10,000 في اليوم</td></tr></tbody></table></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c26" data-i18n="copy">نسخ</button></div><pre id="c26" dir="ltr">[media]
+enabled = true
+user_daily_requests = 20      # each user&#x27;s speech and image requests a day
+
+[[media.providers]]
+name = &quot;groq-whisper&quot;
+kind = &quot;transcription&quot;
+base_url = &quot;https://api.groq.com/openai/v1&quot;
+api_key = &quot;${GROQ_API_KEY}&quot;
+model = &quot;whisper-large-v3-turbo&quot;
+daily_requests = 100
+rpm = 10
+
+[[media.providers]]
+name = &quot;groq-voice-ar&quot;
+kind = &quot;speech&quot;
+base_url = &quot;https://api.groq.com/openai/v1&quot;
+api_key = &quot;${GROQ_API_KEY}&quot;
+model = &quot;canopylabs/orpheus-arabic-saudi&quot;
+lang = &quot;ar&quot;                   # used for Arabic text only
+voice = &quot;noura&quot;
+response_format = &quot;wav&quot;
+max_input_chars = 200
+daily_requests = 100
+
+[[media.providers]]
+name = &quot;cloudflare-flux&quot;
+kind = &quot;image&quot;
+api = &quot;cloudflare&quot;
+base_url = &quot;https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai&quot;
+api_key = &quot;${CLOUDFLARE_API_TOKEN}&quot;
+model = &quot;@cf/black-forest-labs/flux-1-schnell&quot;
+daily_requests = 40</pre></div>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c27" data-i18n="copy">نسخ</button></div><pre id="c27" dir="ltr"># speech to text
+curl https://ai.example.com/v1/audio/transcriptions \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -F file=@note.m4a -F language=ar
+
+# text to speech (WAV)
+curl https://ai.example.com/v1/audio/speech -o hello.wav \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;input&quot;:&quot;مرحبا بك&quot;}&#x27;
+
+# image (base64 JPEG in data[0].b64_json)
+curl https://ai.example.com/v1/images/generations \
+  -H &quot;Authorization: Bearer $TOKENFAIR_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;prompt&quot;:&quot;a red fox in the snow&quot;}&#x27;</pre></div>
+<p>النص العربي يذهب إلى صوت فيه <code>lang = "ar"</code>، وغيره إلى الأصوات الأخرى. والنص الأطول مما يقبله كل صوت يتلقى رسالة واضحة (<code>text_too_long</code>). محادثة Cloudflare وWhisper وFLUX تتقاسم الوحدات المجانية نفسها (10,000 في اليوم)، فخفّض <code>daily_requests</code> لمزود المحادثة حين تضيفها. وقد أوقفت Cloudflare نموذجها لقراءة النص، لذلك يستعمل الصوت Groq.</p>
+<h2 id="alerts">تنبيه قبل نفاد حصة المزود</h2>
+<p>يراسلك Tokenfair مرة في اليوم لكل مزود حين يستعمل 80% من يومه، أو قبل ذلك إذا كانت السرعة تنذر بنفاد حصته قبل منتصف الليل. استعمل تيليغرام (أنشئ بوتًا عبر ‎@BotFather، وأرسل له رسالة واحدة، واملأ القيمتين)، أو webhook، أو كليهما.</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c28" data-i18n="copy">نسخ</button></div><pre id="c28" dir="ltr">[alerts]
 telegram_bot_token = &quot;${TELEGRAM_BOT_TOKEN}&quot;
 telegram_chat_id = &quot;${TELEGRAM_CHAT_ID}&quot;
+webhook_url = &quot;${ALERT_WEBHOOK_URL}&quot;   # Discord, Slack, ntfy.sh or any JSON URL
 threshold_percent = 80</pre></div>
+<p>webhook من Discord أو Slack يتلقى رسالة في المحادثة، وموضوع <a href="https://ntfy.sh" rel="noopener">ntfy</a> يصل إشعارًا إلى الهاتف، وأي عنوان آخر يتلقى JSON بهذا الشكل:</p>
+<div class="doc-code"><div class="doc-code-h"><span class="mono">POST webhook_url</span><button class="copy" type="button" data-copy="c29" data-i18n="copy">نسخ</button></div><pre id="c29" dir="ltr">{
+  &quot;source&quot;: &quot;tokenfair&quot;,
+  &quot;event&quot;: &quot;near_limit&quot;,
+  &quot;text&quot;: &quot;⚠️ Tokenfair: groq-voice-en has used 80 of 100 daily requests (80%)...&quot;,
+  &quot;provider&quot;: &quot;groq-voice-en&quot;,
+  &quot;limit&quot;: &quot;requests&quot;,
+  &quot;used&quot;: 80,
+  &quot;daily_limit&quot;: 100,
+  &quot;runs_out_in_seconds&quot;: 5400
+}</pre></div>
+<p>تأكد أنه يعمل بالأمر <code>tokenfair alert-test</code>، أو بزر <b>إرسال تنبيه تجريبي</b> في <a href="/admin">‎/admin</a>.</p>
 <h2 id="dashboard">لوحة التحكم وصفحة الحالة</h2>
 <p>تعرض <a href="/admin">‎/admin</a> طلبات اليوم وكلماته والأشخاص وكل مزود، بمفتاح الإدارة من <code>.env</code>. وصفحة <a href="/status">‎/status</a> عامة، تبيّن هل البوابة ومزودوها جاهزون، دون أي أرقام عن مستخدميك.</p>
 <h2 id="upstream">فوق LiteLLM أو FreeLLMAPI</h2>
 <p>عندك بوابة أصلًا؟ أضفها كمزود واحد. يبقى Tokenfair مسؤولًا عن حصص المستخدمين ورسائلهم، وتبقى بوابتك تعمل كما هي.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c18" data-i18n="copy">نسخ</button></div><pre id="c18" dir="ltr">[[providers]]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c30" data-i18n="copy">نسخ</button></div><pre id="c30" dir="ltr">[[providers]]
 name = &quot;litellm&quot;
 base_url = &quot;http://litellm:4000/v1&quot;
 api_key = &quot;${LITELLM_KEY}&quot;
@@ -241,7 +431,7 @@ model = &quot;my-model-group&quot;</pre></div>
 <h2 id="extras">إضافات لتطبيقاتك</h2>
 <p>أربعة أقسام اختيارية، كل واحد متوقف حتى تشغّله. ويستطيع كل تطبيق تغييرها لنفسه في قسم <code>[[keys]]</code> الخاص به.</p>
 <div class="doc-table"><table><thead><tr><th>القسم</th><th>ماذا يفعل</th></tr></thead><tbody><tr><td><code>[cache]</code></td><td>السؤال نفسه للتطبيق نفسه يُجاب من الذاكرة طوال <code>ttl_secs</code>، فلا تُصرف حصة أي مزود ولا حصة المستخدم. الإجابات تبقى في الذاكرة فقط ولا تُكتب على القرص. ويتجاوزها العميل بالترويسة <code>X-Tokenfair-Cache: off</code>.</td></tr><tr><td><code>[style]</code></td><td>رسالة <code>system_prompt</code> واحدة في بداية كل محادثة، فتتشابه الردود أيًا كان المزود. ويمكن لكل تطبيق أن يضع رسالته، أو <code>""</code> لإلغائها.</td></tr><tr><td><code>[moderation]</code></td><td>تُفحص كل رسالة بنموذج Groq المجاني <code>openai/gpt-oss-safeguard-20b</code> قبل أن يراها أي مزود، ويُرفض الطلب المؤذي برسالة واضحة رمزها <code>content_blocked</code>. يتوقف وحده إذا كان مفتاح Groq فارغًا، ويمرر الرسائل إذا تعذر الفحص إلا مع <code>on_unavailable = "block"</code>.</td></tr><tr><td><code>[byok]</code></td><td>يستطيع المستخدم إرسال مفتاحه لدى المزود، فلا تمس طلباته أي حصة مجانية ولا تكلفك شيئًا. يُمرَّر المفتاح إلى ذلك المزود فقط، ولا يُسجَّل ولا يُحفظ.</td></tr></tbody></table></div>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c19" data-i18n="copy">نسخ</button></div><pre id="c19" dir="ltr">[cache]
+<div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c31" data-i18n="copy">نسخ</button></div><pre id="c31" dir="ltr">[cache]
 enabled = true          # same question, same app: answered from memory
 ttl_secs = 3600
 
@@ -264,7 +454,7 @@ route = &quot;fast&quot;          # what &quot;auto&quot; means for this app
 system_prompt = &quot;You help customers of a shoe shop.&quot;
 moderation = false</pre></div>
 <p>لكل تطبيق مفتاحه وحصته اليومية، والآن مساره <code>route</code> وإضافاته أيضًا. وتعرض لوحة التحكم كم استعمل كل تطبيق من يومه. ومفتاح المستخدم الخاص يُرسل في ترويستين:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c20" data-i18n="copy">نسخ</button></div><pre id="c20" dir="ltr">curl https://ai.example.com/v1/chat/completions \
+<div class="doc-code"><div class="doc-code-h"><span class="mono">curl</span><button class="copy" type="button" data-copy="c32" data-i18n="copy">نسخ</button></div><pre id="c32" dir="ltr">curl https://ai.example.com/v1/chat/completions \
   -H &quot;Authorization: Bearer tf_sk_...&quot; \
   -H &quot;X-Tokenfair-Provider: groq&quot; \
   -H &quot;X-Tokenfair-Provider-Key: gsk_the_users_own_key&quot; \

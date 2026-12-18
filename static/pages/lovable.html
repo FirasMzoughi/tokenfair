@@ -42,7 +42,7 @@
         <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
 <h2 id="before">Before you start</h2>
 <p>You need a Tokenfair server that is running and has at least one free provider key. If you don't have one yet, follow <a href="/self-host">Self-hosting</a> and <a href="/keys">Free API keys</a> first. It takes about 20 minutes.</p>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Find your browser key</h3><p>It is the <code>TOKENFAIR_BROWSER_KEY</code> line in your server's <code>.env</code>. It starts with <code>tf_pk_</code>. This key is safe to put in a web page.</p></div></li><li><span class="n mono">2</span><div><h3>Allow your app's address</h3><p>In <code>tokenfair.toml</code>, add your app's address to the browser key's <code>allowed_origins</code>, then restart with <code>docker compose up -d</code>.</p><div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c21" data-i18n="copy">Copy</button></div><pre id="c21" dir="ltr">allowed_origins = [
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>Find your browser key</h3><p>It is the <code>TOKENFAIR_BROWSER_KEY</code> line in your server's <code>.env</code>. It starts with <code>tf_pk_</code>. This key is safe to put in a web page.</p></div></li><li><span class="n mono">2</span><div><h3>Allow your app's address</h3><p>In <code>tokenfair.toml</code>, add your app's address to the browser key's <code>allowed_origins</code>, then restart with <code>docker compose up -d</code>.</p><div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c33" data-i18n="copy">Copy</button></div><pre id="c33" dir="ltr">allowed_origins = [
   &quot;https://myapp.lovable.app&quot;,     # your published Lovable app
   &quot;https://*.lovable.app&quot;,         # Lovable previews
   &quot;https://*.bolt.new&quot;,            # Bolt previews
@@ -50,7 +50,7 @@
   &quot;http://localhost:*&quot;,            # local development
 ]</pre></div></div></li><li><span class="n mono">3</span><div><h3>Paste the prompt</h3><p>Copy the prompt below, replace the key, and paste it in Lovable's or Bolt's chat. The address is already filled in with this server.</p></div></li></ol>
 <h2 id="prompt">The prompt</h2>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Prompt for Lovable or Bolt</span><button class="copy" type="button" data-copy="c22" data-i18n="copy">Copy</button></div><pre id="c22" dir="ltr">Add an AI assistant to this app using Tokenfair.
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Prompt for Lovable or Bolt</span><button class="copy" type="button" data-copy="c34" data-i18n="copy">Copy</button></div><pre id="c34" dir="ltr">Add an AI assistant to this app using Tokenfair.
 
 1. In index.html, inside &lt;head&gt;, add exactly:
    &lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
@@ -62,7 +62,7 @@
 <div class="callout "><p>Nothing else is needed. The builder adds the script tag and a chat box. Your users sign in with your app's Supabase login, and Tokenfair counts each of them on their own.</p></div>
 <h2 id="bolt">Bolt, v0 and plain HTML</h2>
 <p>The same prompt works in Bolt. In v0, Cursor or a hand-written page, add the script tag yourself and call <code>tokenfair.chat()</code>. In a React or Vite project, a small helper keeps it tidy:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">TypeScript</span><button class="copy" type="button" data-copy="c23" data-i18n="copy">Copy</button></div><pre id="c23" dir="ltr">// src/lib/ai.ts
+<div class="doc-code"><div class="doc-code-h"><span class="mono">TypeScript</span><button class="copy" type="button" data-copy="c35" data-i18n="copy">Copy</button></div><pre id="c35" dir="ltr">// src/lib/ai.ts
 declare global { interface Window { tokenfair: any } }
 
 export async function ask(messages, onToken) {
@@ -80,7 +80,7 @@ export async function ask(messages, onToken) {
         <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl" hidden>
 <h2 id="before">قبل أن تبدأ</h2>
 <p>تحتاج خادم Tokenfair يعمل وفيه مفتاح مجاني واحد على الأقل. إن لم يكن عندك بعد، اتبع <a href="/self-host">الاستضافة الذاتية</a> ثم <a href="/keys">مفاتيح API المجانية</a> أولًا. يأخذ ذلك نحو 20 دقيقة.</p>
-<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>جد مفتاح المتصفح</h3><p>هو سطر <code>TOKENFAIR_BROWSER_KEY</code> في ملف <code>.env</code> على خادمك، ويبدأ بـ <code>tf_pk_</code>. هذا المفتاح آمن داخل صفحة الويب.</p></div></li><li><span class="n mono">2</span><div><h3>اسمح بعنوان تطبيقك</h3><p>في <code>tokenfair.toml</code>، أضف عنوان تطبيقك إلى <code>allowed_origins</code> في مفتاح المتصفح، ثم أعد التشغيل بالأمر <code>docker compose up -d</code>.</p><div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c24" data-i18n="copy">نسخ</button></div><pre id="c24" dir="ltr">allowed_origins = [
+<ol class="doc-steps"><li><span class="n mono">1</span><div><h3>جد مفتاح المتصفح</h3><p>هو سطر <code>TOKENFAIR_BROWSER_KEY</code> في ملف <code>.env</code> على خادمك، ويبدأ بـ <code>tf_pk_</code>. هذا المفتاح آمن داخل صفحة الويب.</p></div></li><li><span class="n mono">2</span><div><h3>اسمح بعنوان تطبيقك</h3><p>في <code>tokenfair.toml</code>، أضف عنوان تطبيقك إلى <code>allowed_origins</code> في مفتاح المتصفح، ثم أعد التشغيل بالأمر <code>docker compose up -d</code>.</p><div class="doc-code"><div class="doc-code-h"><span class="mono">tokenfair.toml</span><button class="copy" type="button" data-copy="c36" data-i18n="copy">نسخ</button></div><pre id="c36" dir="ltr">allowed_origins = [
   &quot;https://myapp.lovable.app&quot;,     # your published Lovable app
   &quot;https://*.lovable.app&quot;,         # Lovable previews
   &quot;https://*.bolt.new&quot;,            # Bolt previews
@@ -89,7 +89,7 @@ export async function ask(messages, onToken) {
 ]</pre></div></div></li><li><span class="n mono">3</span><div><h3>الصق الأمر</h3><p>انسخ الأمر أدناه، وضع مفتاحك مكان المفتاح المكتوب، والصقه في محادثة Lovable أو Bolt. العنوان معبأ مسبقًا بعنوان هذا الخادم.</p></div></li></ol>
 <h2 id="prompt">الأمر الجاهز</h2>
 <p>الأمر بالإنجليزية لأن أدوات البناء تفهمه أدق بها.</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">Prompt for Lovable or Bolt</span><button class="copy" type="button" data-copy="c25" data-i18n="copy">نسخ</button></div><pre id="c25" dir="ltr">Add an AI assistant to this app using Tokenfair.
+<div class="doc-code"><div class="doc-code-h"><span class="mono">Prompt for Lovable or Bolt</span><button class="copy" type="button" data-copy="c37" data-i18n="copy">نسخ</button></div><pre id="c37" dir="ltr">Add an AI assistant to this app using Tokenfair.
 
 1. In index.html, inside &lt;head&gt;, add exactly:
    &lt;script src=&quot;https://ai.example.com/sdk.js&quot; data-key=&quot;tf_pk_your_browser_key&quot;&gt;&lt;/script&gt;
@@ -101,7 +101,7 @@ export async function ask(messages, onToken) {
 <div class="callout "><p>لا تحتاج شيئًا آخر. تضيف أداة البناء وسم السكربت ونافذة المحادثة. يسجّل مستخدموك الدخول بحساب Supabase في تطبيقك، ويعدّ Tokenfair كل واحد منهم وحده.</p></div>
 <h2 id="bolt">Bolt وv0 وصفحات HTML العادية</h2>
 <p>الأمر نفسه يعمل في Bolt. في v0 أو Cursor أو صفحة تكتبها بنفسك، أضف وسم السكربت واستدعِ <code>tokenfair.chat()</code>. وفي مشروع React أو Vite، دالة صغيرة ترتب الأمر:</p>
-<div class="doc-code"><div class="doc-code-h"><span class="mono">TypeScript</span><button class="copy" type="button" data-copy="c26" data-i18n="copy">نسخ</button></div><pre id="c26" dir="ltr">// src/lib/ai.ts
+<div class="doc-code"><div class="doc-code-h"><span class="mono">TypeScript</span><button class="copy" type="button" data-copy="c38" data-i18n="copy">نسخ</button></div><pre id="c38" dir="ltr">// src/lib/ai.ts
 declare global { interface Window { tokenfair: any } }
 
 export async function ask(messages, onToken) {
